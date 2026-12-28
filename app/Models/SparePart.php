@@ -29,8 +29,8 @@ class SparePart extends Model
         return $this->stock <= $this->min_stock_alert;
     }
 
-    public function serviceOrderItems(): HasMany
+    public function serviceOrderParts(): HasMany
     {
-        return $this->hasMany(ServiceOrderItem::class);
+        return $this->hasMany(ServiceOrderPart::class);
     }
 }

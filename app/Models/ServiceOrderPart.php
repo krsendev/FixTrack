@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ServiceOrderPart extends Model
 {
     protected $fillable = [
-        'service_oreder_id',
+        'service_order_id',
         'spare_part_id',
         'quantity',
         'unit_price',

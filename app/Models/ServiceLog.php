@@ -23,9 +23,4 @@ class ServiceLog extends Model
     {
         return $this->belongsTo(User::class);
     }
-
-    public function processor(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'processed_by');
-    }
 }

@@ -52,11 +52,6 @@ class ServiceOrder extends Model
         return $this->belongsTo(DeviceCategory::class);
     }
 
-    public function serviceOrderItems(): HasMany
-    {
-        return $this->hasMany(ServiceOrderItem::class);
-    }
-
     public function items(): HasMany
     {
         return $this->hasMany(ServiceOrderItem::class);
@@ -69,7 +64,7 @@ class ServiceOrder extends Model
 
     public function logs(): HasMany
     {
-        return $this->hasMany(ServiceLog::class);
+        return $this->hasMany(ServiceLog::class)->orderByDesc('created_at')->orderByDesc('id');
     }
 
     public function payment(): HasOne

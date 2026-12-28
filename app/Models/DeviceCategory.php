@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DeviceCategory extends Model
 {
-    protected $fillabel = ['name', 'slug', 'description'];
+    protected $fillable = ['name', 'slug', 'description'];
 
-    public function serviceCatalog(): HasMany
+    public function serviceCatalogs(): HasMany
     {
         return $this->hasMany(ServiceCatalog::class);
     }

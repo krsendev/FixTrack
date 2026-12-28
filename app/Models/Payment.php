@@ -40,4 +40,9 @@ class Payment extends Model
     {
         return $this->belongsTo(ServiceOrder::class);
     }
+
+    public function processor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'processed_by');
+    }
 }

@@ -16,12 +16,17 @@ class ServiceCatalog extends Model
         'description' 
     ];
 
-    public function casts(): array
+    protected function casts(): array
     {
         return [
             'base_price' => 'decimal:2',
             'estimated_duration_hours' => 'integer',
         ];
+    }
+
+    public function deviceCategory(): BelongsTo
+    {
+        return $this->belongsTo(DeviceCategory::class);
     }
 
     public function serviceOrderItems(): HasMany

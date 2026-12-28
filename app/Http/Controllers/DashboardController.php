@@ -19,12 +19,12 @@ class DashboardController extends Controller
             $stats = [
                 'active_orders' => ServiceOrder::whereNotIn('status', ['completed', 'cancelled'])->count(),
                 'pending_orders' => ServiceOrder::where('status', 'pending')->count(),
-                'ready_for_pickup' => Payment::where('status', 'ready_for_pickup')->count(),
+                'ready_for_pickup' => ServiceOrder::where('status', 'ready_for_pickup')->count(),
                 'paid_revenue' => (float) Payment::where('status', 'paid')->sum('total_amount'),
                 'low_stock_parts' => SparePart::whereColumn('stock', '<=', 'min_stock_alert')->count(),
             ];
 
-            $recentOrders = ServiceOrder::with(['customer:id,name','technician:id,name','deviceCategory:id,name'])
+            $recentOrders = ServiceOrder::with(['customer:id,name', 'technician:id,name', 'deviceCategory:id,name'])
                 ->latest()
                 ->take(6)
                 ->get();
@@ -39,22 +39,22 @@ class DashboardController extends Controller
             ];
 
             $recentOrders = (clone $baseQuery)
-                ->with(['customer:id,name','deviceCategory:id,name'])
+                ->with(['customer:id,name', 'deviceCategory:id,name'])
                 ->latest()
                 ->take(6)
                 ->get();
         } else {
-            $baseeQuery = ServiceOrder::where('customer_id', $user->id);
+            $baseQuery = ServiceOrder::where('customer_id', $user->id);
 
             $stats = [
-                'active_orders' => (clone $baseeQuery)->whereNotIn('status', ['completed', 'cancelled'])->count(),
-                'waiting_approval' => (clone $baseeQuery)->where('status', 'waiting_approval')->count(),
-                'ready_for_pickup' => (clone $baseeQuery)->where('status', 'ready_for_pickup')->count(),
-                'completed' => (clone $baseeQuery)->where('status', 'completed')->count(),
+                'active_orders' => (clone $baseQuery)->whereNotIn('status', ['completed', 'cancelled'])->count(),
+                'waiting_approval' => (clone $baseQuery)->where('status', 'waiting_approval')->count(),
+                'ready_for_pickup' => (clone $baseQuery)->where('status', 'ready_for_pickup')->count(),
+                'completed' => (clone $baseQuery)->where('status', 'completed')->count(),
             ];
 
-            $recentOrders = (clone $baseeQuery)
-                ->with(['technician:id,name','deviceCategory:id,name'])
+            $recentOrders = (clone $baseQuery)
+                ->with(['technician:id,name', 'deviceCategory:id,name'])
                 ->latest()
                 ->take(6)
                 ->get();
