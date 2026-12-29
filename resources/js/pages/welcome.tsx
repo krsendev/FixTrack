@@ -1,22 +1,16 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
-    ClipboardCheck,
     Clock,
-    Inbox,
     Laptop,
     Monitor,
-    PackageCheck,
-    Search,
-    ShieldCheck,
     Smartphone,
-    Stethoscope,
     Tablet,
     Wrench,
 } from 'lucide-react';
 import { useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { formatRupiah } from '@/lib/format';
 import { dashboard, login, register } from '@/routes';
 
@@ -36,16 +30,25 @@ type CategoryWithCatalogs = {
     service_catalogs: ServiceCatalogItem[];
 };
 
-const PIPELINE = [
-    { label: 'Antrean', icon: Inbox },
-    { label: 'Diagnosa', icon: Stethoscope },
-    { label: 'Approval', icon: ClipboardCheck },
-    { label: 'Perbaikan', icon: Wrench },
-    { label: 'Siap', icon: PackageCheck },
-    { label: 'Garansi', icon: ShieldCheck },
-];
+type FeaturedOrder = {
+    ticket_code: string;
+    device_name: string;
+    status: string;
+    technician_name: string;
+    estimated_cost: string | null;
+    warranty_days: number;
+};
 
-function CategoryIcon({ slug, className = 'size-4' }: { slug: string; className?: string }) {
+const INTERACTIVE_STAGES = [
+    { key: 'pending', label: 'Antrean', note: 'Unit terdaftar di meja penerima' },
+    { key: 'diagnosing', label: 'Diagnosa', note: 'Inspeksi komponen & jalur daya' },
+    { key: 'waiting_approval', label: 'Approval', note: 'Menunggu konfirmasi estimasi biaya' },
+    { key: 'in_progress', label: 'Perbaikan', note: 'Pengerjaan komponen & uji stabilitas' },
+    { key: 'ready_for_pickup', label: 'Siap', note: 'Lolos QC akhir, siap diambil' },
+    { key: 'completed', label: 'Garansi', note: 'Serah terima selesai & garansi aktif' },
+] as const;
+
+function CategoryIcon({ slug, className = 'size-5' }: { slug: string; className?: string }) {
     if (slug.includes('phone') || slug.includes('hp')) return <Smartphone className={className} />;
     if (slug.includes('laptop')) return <Laptop className={className} />;
     if (slug.includes('tablet')) return <Tablet className={className} />;
@@ -56,19 +59,36 @@ function CategoryIcon({ slug, className = 'size-4' }: { slug: string; className?
 export default function Welcome({
     categories = [],
     sampleTicket,
+    sampleTickets = [],
+    featuredOrder,
 }: {
     categories: CategoryWithCatalogs[];
     sampleTicket?: string | null;
+    sampleTickets?: string[];
+    featuredOrder?: FeaturedOrder | null;
     catalogCount?: number;
 }) {
     const { auth } = usePage().props;
-    const [ticketInput, setTicketInput] = useState('');
-    const [activeCat, setActiveCat] = useState<string>(categories[0]?.slug ?? 'all');
+    const [ticketInput, setTicketInput] = useState(sampleTicket ?? '');
+    const [activeCatSlug, setActiveCatSlug] = useState<string | null>(categories[0]?.slug ?? null);
 
-    const selectedCategories =
-        activeCat === 'all'
-            ? categories
-            : categories.filter((c) => c.slug === activeCat);
+    const initialStageIndex = Math.max(
+        0,
+        INTERACTIVE_STAGES.findIndex((s) => s.key === (featuredOrder?.status ?? 'in_progress')),
+    );
+    const [previewStageIdx, setPreviewStageIdx] = useState(
+        initialStageIndex >= 0 ? initialStageIndex : 3,
+    );
+
+    const activeStage = INTERACTIVE_STAGES[previewStageIdx] ?? INTERACTIVE_STAGES[3];
+    const selectedCategory = categories.find((c) => c.slug === activeCatSlug) ?? categories[0];
+
+    const quickTickets =
+        sampleTickets.length > 0
+            ? sampleTickets
+            : sampleTicket
+              ? [sampleTicket]
+              : [];
 
     const handleTrackSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -78,39 +98,46 @@ export default function Welcome({
 
     return (
         <>
-            <Head title="FixTrack — Tracking Servis Gadget" />
-            <div className="min-h-screen bg-background text-foreground">
-                {/* Navbar */}
-                <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
+            <Head title="FixTrack — Servis & Pelacakan Perangkat" />
+            <div className="bg-dot-grid min-h-screen text-foreground">
+                {/* Top Navigation Bar */}
+                <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-xs">
                     <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
                         <Link href="/" className="flex items-center gap-2.5">
-                            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs">
                                 <AppLogoIcon className="size-4.5" />
-                            </div>
-                            <span className="text-[15px] font-semibold tracking-tight">FixTrack</span>
+                            </span>
+                            <span className="font-display text-lg font-bold tracking-tight">
+                                FixTrack
+                            </span>
                         </Link>
 
-                        <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-                            <Link href="/track" className="hover:text-foreground">
+                        <nav className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
+                            <Link href="/track" className="transition-colors hover:text-foreground">
                                 Tracking
                             </Link>
-                            <a href="#layanan" className="hover:text-foreground">
-                                Layanan
+                            <a href="#tarif" className="transition-colors hover:text-foreground">
+                                Tarif
                             </a>
+                            {!auth?.user && (
+                                <Link href={login()} className="transition-colors hover:text-foreground">
+                                    Masuk
+                                </Link>
+                            )}
                         </nav>
 
                         <div className="flex items-center gap-2">
                             {auth?.user ? (
-                                <Button asChild size="sm">
+                                <Button asChild size="sm" className="font-semibold">
                                     <Link href={dashboard()}>Dashboard</Link>
                                 </Button>
                             ) : (
                                 <>
-                                    <Button asChild variant="ghost" size="sm">
+                                    <Button asChild variant="ghost" size="sm" className="md:hidden">
                                         <Link href={login()}>Masuk</Link>
                                     </Button>
-                                    <Button asChild size="sm">
-                                        <Link href={register()}>Daftar</Link>
+                                    <Button asChild size="sm" className="px-4 font-semibold shadow-2xs">
+                                        <Link href={register()}>Ajukan Servis</Link>
                                     </Button>
                                 </>
                             )}
@@ -118,158 +145,269 @@ export default function Welcome({
                     </div>
                 </header>
 
-                {/* Hero — Visual First, Tight Copy */}
-                <section className="border-b border-border bg-card">
-                    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-12 lg:items-center">
-                        <div className="lg:col-span-5">
-                            <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl sm:leading-[1.08]">
-                                Cek status servis gadget.
+                {/* Hero Viewport */}
+                <main className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 md:pt-14">
+                    <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                        {/* Left Column: Bold Industrial Headline + Scanner Input */}
+                        <div className="lg:col-span-6">
+                            <h1 className="font-display text-4xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[52px] lg:leading-[1.06]">
+                                Lacak &amp; kelola servis presisi.
                             </h1>
+                            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">
+                                Masukkan kode tiket untuk melihat status real-time perangkat Anda.
+                            </p>
 
                             <form
                                 onSubmit={handleTrackSubmit}
-                                className="mt-7 flex gap-2 rounded-xl border border-border bg-background p-1.5"
+                                className="surface-tactile mt-7 flex max-w-lg items-center gap-2 rounded-xl border border-input bg-card p-1.5 transition-colors focus-within:border-primary"
                             >
-                                <div className="relative flex-1">
-                                    <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
-                                    <Input
-                                        value={ticketInput}
-                                        onChange={(e) => setTicketInput(e.target.value)}
-                                        placeholder="SRV-20261227-001"
-                                        className="border-0 bg-transparent pl-9 font-mono text-sm shadow-none focus-visible:ring-0"
-                                    />
-                                </div>
-                                <Button type="submit" className="shrink-0">
+                                <input
+                                    type="text"
+                                    value={ticketInput}
+                                    onChange={(e) => setTicketInput(e.target.value)}
+                                    placeholder="SRV-20261227-001"
+                                    aria-label="Kode tiket servis"
+                                    className="h-10 flex-1 bg-transparent px-3 font-mono text-sm font-medium text-foreground placeholder:text-muted-foreground focus:outline-none"
+                                />
+                                <Button type="submit" className="h-10 px-5 font-semibold">
                                     Lacak
                                 </Button>
                             </form>
 
-                            {sampleTicket && (
-                                <button
-                                    type="button"
-                                    onClick={() => router.get('/track', { ticket: sampleTicket })}
-                                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-                                >
-                                    <span>Contoh:</span>
-                                    <span className="font-mono font-semibold text-foreground">{sampleTicket}</span>
-                                </button>
-                            )}
-
-                            <div className="mt-7 flex flex-wrap gap-2.5">
-                                <Button asChild size="lg">
-                                    <Link href={auth?.user ? dashboard() : register()}>
-                                        {auth?.user ? 'Buka Dashboard' : 'Ajukan Servis'}
-                                    </Link>
-                                </Button>
-                                <Button asChild variant="outline" size="lg">
-                                    <a href="#layanan">Tarif Jasa</a>
-                                </Button>
-                            </div>
-                        </div>
-
-                        <div className="lg:col-span-7">
-                            <div className="overflow-hidden rounded-2xl border border-border bg-muted">
-                                <img
-                                    src="/images/hero-repair.jpg"
-                                    alt="Laptop, smartphone, dan obeng presisi di meja servis FixTrack"
-                                    className="aspect-[16/9] w-full object-cover"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Visual 6-Stage Pipeline Strip */}
-                <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-                    <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-                        {PIPELINE.map(({ label, icon: Icon }, idx) => (
-                            <div
-                                key={label}
-                                className="flex flex-col items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-4 text-center"
-                            >
-                                <div className="relative flex size-10 items-center justify-center rounded-full bg-accent text-primary">
-                                    <Icon className="size-4.5" />
-                                    <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-foreground text-[10px] font-semibold text-background tabular-nums">
-                                        {idx + 1}
-                                    </span>
+                            {quickTickets.length > 0 && (
+                                <div className="mt-4">
+                                    <p className="text-xs text-muted-foreground">Tiket sampel aktif:</p>
+                                    <div className="mt-1.5 flex flex-wrap gap-2">
+                                        {quickTickets.map((code) => (
+                                            <button
+                                                key={code}
+                                                type="button"
+                                                onClick={() => router.get('/track', { ticket: code })}
+                                                className="rounded-md border border-dashed border-input bg-card/90 px-2.5 py-1 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground"
+                                            >
+                                                {code}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
-                                <span className="text-xs font-medium text-foreground">{label}</span>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-
-                {/* Katalog Layanan — Clean Visual Cards */}
-                <section id="layanan" className="mx-auto max-w-6xl px-4 pt-2 pb-16 sm:px-6">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                        <h2 className="text-xl font-semibold tracking-tight">Tarif Jasa</h2>
-                        <div className="flex flex-wrap gap-1.5">
-                            {categories.map((cat) => (
-                                <button
-                                    key={cat.id}
-                                    type="button"
-                                    onClick={() => setActiveCat(cat.slug)}
-                                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                                        activeCat === cat.slug
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : 'border-border bg-card text-foreground hover:border-primary/50'
-                                    }`}
-                                >
-                                    <CategoryIcon slug={cat.slug} className="size-3.5" />
-                                    {cat.name}
-                                </button>
-                            ))}
-                            <button
-                                type="button"
-                                onClick={() => setActiveCat('all')}
-                                className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                                    activeCat === 'all'
-                                        ? 'border-primary bg-primary text-primary-foreground'
-                                        : 'border-border bg-card text-foreground hover:border-primary/50'
-                                }`}
-                            >
-                                Semua
-                            </button>
+                            )}
                         </div>
-                    </div>
 
-                    <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {selectedCategories.flatMap((cat) =>
-                            cat.service_catalogs.map((service) => (
-                                <div
-                                    key={service.id}
-                                    className="flex items-start gap-3.5 rounded-xl border border-border bg-card p-4"
-                                >
-                                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
-                                        <CategoryIcon slug={cat.slug} className="size-5" />
-                                    </span>
-                                    <div className="min-w-0 flex-1">
-                                        <p className="truncate font-medium text-foreground">
-                                            {service.name}
+                        {/* Right Column: Tactile Perforated Hardware Diagnostic Ticket */}
+                        <div className="lg:col-span-6">
+                            <div className="surface-tactile relative overflow-hidden rounded-2xl border border-border bg-card">
+                                {/* Ticket Top Header */}
+                                <div className="flex items-center justify-between gap-3 px-6 py-4">
+                                    <div className="min-w-0">
+                                        <span className="font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                                            Tiket Diagnosa ·{' '}
+                                            {featuredOrder?.ticket_code ? (
+                                                <Link
+                                                    href={`/track?ticket=${encodeURIComponent(featuredOrder.ticket_code)}`}
+                                                    className="text-foreground underline decoration-border underline-offset-4 hover:text-primary"
+                                                >
+                                                    {featuredOrder.ticket_code}
+                                                </Link>
+                                            ) : (
+                                                'DEMO'
+                                            )}
+                                        </span>
+                                        <p className="font-display truncate text-sm font-bold text-foreground">
+                                            {featuredOrder?.device_name ?? 'ASUS ZenBook 14 OLED'}
                                         </p>
-                                        <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-                                            <span className="text-sm font-semibold tabular-nums text-primary">
-                                                {formatRupiah(service.base_price)}
+                                    </div>
+                                    <StatusBadge status={activeStage.key} />
+                                </div>
+
+                                {/* Physical Punched Ticket Perforation Seam */}
+                                <div className="relative flex items-center">
+                                    <span
+                                        aria-hidden
+                                        className="-ml-2.5 size-5 shrink-0 rounded-full border border-border bg-background"
+                                    />
+                                    <div className="w-full border-t border-dashed border-border" />
+                                    <span
+                                        aria-hidden
+                                        className="-mr-2.5 size-5 shrink-0 rounded-full border border-border bg-background"
+                                    />
+                                </div>
+
+                                {/* Hardware Flat-lay Photo + Interactive 6-Segment LED Meter */}
+                                <div className="space-y-4 px-6 pt-4 pb-5">
+                                    <div className="overflow-hidden rounded-xl border border-border bg-muted">
+                                        <img
+                                            src="/images/bench-flatlay.jpg"
+                                            alt="Meja kerja teknisi presisi FixTrack dengan laptop, smartphone, dan obeng aluminium"
+                                            className="aspect-[16/7.5] w-full object-cover"
+                                        />
+                                    </div>
+
+                                    {/* Interactive 6-Segment LED Progress Bar */}
+                                    <div>
+                                        <div
+                                            className="grid grid-cols-6 gap-1.5"
+                                            role="tablist"
+                                            aria-label="Simulasi tahapan servis"
+                                        >
+                                            {INTERACTIVE_STAGES.map((stage, idx) => {
+                                                const lit = idx <= previewStageIdx;
+                                                const doneTone = previewStageIdx >= 4;
+                                                return (
+                                                    <button
+                                                        key={stage.key}
+                                                        type="button"
+                                                        role="tab"
+                                                        aria-selected={idx === previewStageIdx}
+                                                        title={`Klik untuk melihat tahap ${stage.label}`}
+                                                        onClick={() => setPreviewStageIdx(idx)}
+                                                        className={`h-2.5 cursor-pointer rounded-full transition-all ${
+                                                            lit
+                                                                ? doneTone
+                                                                    ? 'bg-emerald-500'
+                                                                    : 'bg-primary'
+                                                                : 'bg-secondary hover:bg-input'
+                                                        }`}
+                                                    />
+                                                );
+                                            })}
+                                        </div>
+                                        <div className="mt-2 flex items-center justify-between text-xs">
+                                            <span className="font-medium text-foreground">
+                                                {activeStage.note}
                                             </span>
-                                            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-muted-foreground tabular-nums">
-                                                <Clock className="size-3" />
-                                                {service.estimated_duration_hours}j
+                                            <span className="font-mono text-[11px] text-muted-foreground">
+                                                Tahap {previewStageIdx + 1}/6
                                             </span>
                                         </div>
                                     </div>
                                 </div>
-                            )),
-                        )}
-                    </div>
-                </section>
 
-                {/* Minimal Footer */}
-                <footer className="border-t border-border bg-card py-6">
+                                {/* Divided 3-Cell Bottom Telemetry Strip */}
+                                <div className="grid grid-cols-3 divide-x divide-border border-t border-border bg-card">
+                                    <div className="px-5 py-3.5">
+                                        <p className="text-[11px] text-muted-foreground">Teknisi</p>
+                                        <p className="font-display mt-0.5 truncate text-sm font-bold">
+                                            {featuredOrder?.technician_name ?? 'B. Santoso'}
+                                        </p>
+                                    </div>
+                                    <div className="px-5 py-3.5">
+                                        <p className="text-[11px] text-muted-foreground">Estimasi</p>
+                                        <p className="font-display mt-0.5 truncate text-sm font-bold tabular-nums">
+                                            {formatRupiah(featuredOrder?.estimated_cost ?? 750000)}
+                                        </p>
+                                    </div>
+                                    <div className="px-5 py-3.5">
+                                        <p className="text-[11px] text-muted-foreground">Garansi</p>
+                                        <p className="font-display mt-0.5 text-sm font-bold tabular-nums">
+                                            {featuredOrder?.warranty_days ?? 60} Hari
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Modular Category & Tariff Tiles */}
+                    <section id="tarif" className="mt-14">
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            {categories.map((cat) => {
+                                const prices = cat.service_catalogs.map((s) => Number(s.base_price));
+                                const hours = cat.service_catalogs.map((s) => s.estimated_duration_hours);
+                                const minPrice = prices.length ? Math.min(...prices) : null;
+                                const minHours = hours.length ? Math.min(...hours) : null;
+                                const maxHours = hours.length ? Math.max(...hours) : null;
+                                const isSelected = selectedCategory?.id === cat.id;
+
+                                return (
+                                    <button
+                                        key={cat.id}
+                                        type="button"
+                                        onClick={() => setActiveCatSlug(cat.slug)}
+                                        className={`surface-tactile flex flex-col justify-between rounded-2xl border bg-card p-5 text-left transition-all ${
+                                            isSelected
+                                                ? 'border-primary ring-2 ring-primary/15'
+                                                : 'border-border hover:border-input'
+                                        }`}
+                                    >
+                                        <span
+                                            className={`flex size-10 items-center justify-center rounded-xl border ${
+                                                isSelected
+                                                    ? 'border-orange-200 bg-accent text-primary'
+                                                    : 'border-border bg-background text-muted-foreground'
+                                            }`}
+                                        >
+                                            <CategoryIcon slug={cat.slug} className="size-5" />
+                                        </span>
+
+                                        <div className="mt-5">
+                                            <p className="text-sm font-medium text-muted-foreground">
+                                                {cat.name}
+                                            </p>
+                                            <div className="mt-1 flex items-baseline justify-between gap-2">
+                                                <span className="font-display text-xl font-bold tabular-nums text-foreground">
+                                                    {minPrice !== null ? formatRupiah(minPrice) : '—'}
+                                                </span>
+                                                {minHours !== null && (
+                                                    <span className="rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                                                        {minHours === maxHours
+                                                            ? `${minHours} Jam`
+                                                            : `${minHours}-${maxHours} Jam`}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* Selected Category Service Breakdown */}
+                        {selectedCategory && selectedCategory.service_catalogs.length > 0 && (
+                            <div className="surface-tactile mt-4 rounded-2xl border border-border bg-card p-5">
+                                <div className="mb-3 flex items-center justify-between">
+                                    <h2 className="font-display text-base font-bold">
+                                        Rincian Jasa {selectedCategory.name}
+                                    </h2>
+                                    <span className="font-mono text-xs text-muted-foreground">
+                                        Tarif dasar jasa
+                                    </span>
+                                </div>
+                                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                    {selectedCategory.service_catalogs.map((service) => (
+                                        <div
+                                            key={service.id}
+                                            className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/60 px-4 py-3"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="truncate text-sm font-semibold text-foreground">
+                                                    {service.name}
+                                                </p>
+                                                <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
+                                                    <Clock className="size-3" />
+                                                    Est. {service.estimated_duration_hours} jam
+                                                </p>
+                                            </div>
+                                            <span className="font-mono text-sm font-semibold whitespace-nowrap tabular-nums text-primary">
+                                                {formatRupiah(service.base_price)}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </section>
+                </main>
+
+                <footer className="border-t border-border bg-card py-5">
                     <div className="mx-auto flex max-w-6xl items-center justify-between px-4 text-xs text-muted-foreground sm:px-6">
-                        <span className="font-semibold text-foreground">FixTrack</span>
-                        <div className="flex items-center gap-4">
-                            <Link href="/track" className="hover:text-foreground">Tracking</Link>
-                            <Link href={login()} className="hover:text-foreground">Masuk</Link>
+                        <span className="font-display font-bold text-foreground">FixTrack</span>
+                        <div className="flex items-center gap-5">
+                            <Link href="/track" className="hover:text-foreground">
+                                Tracking
+                            </Link>
+                            <Link href={login()} className="hover:text-foreground">
+                                Masuk
+                            </Link>
                         </div>
                     </div>
                 </footer>

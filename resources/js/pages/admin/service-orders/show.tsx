@@ -73,41 +73,49 @@ export default function AdminServiceOrderShow({
         <>
             <Head title={`Tiket ${order.ticket_code}`} />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <p className="font-mono text-sm font-semibold text-primary">{order.ticket_code}</p>
-                        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">
-                            {order.device_brand} {order.device_model}
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            {order.device_category.name} · Masuk {formatDateTime(order.created_at)}
-                            {order.serial_number ? ` · SN: ${order.serial_number}` : ''}
-                        </p>
+                <section className="surface-tactile overflow-hidden rounded-2xl border border-border bg-card">
+                    <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-5">
+                        <div>
+                            <p className="font-mono text-xs font-semibold text-primary">{order.ticket_code}</p>
+                            <h1 className="font-display mt-0.5 text-2xl font-bold tracking-tight">
+                                {order.device_brand} {order.device_model}
+                            </h1>
+                            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                                {order.device_category.name} · {formatDateTime(order.created_at)}
+                                {order.serial_number ? ` · SN: ${order.serial_number}` : ''}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <StatusBadge status={order.status} />
+                            {order.status === 'ready_for_pickup' && (
+                                <Button asChild size="sm">
+                                    <Link href={`/admin/payments/orders/${order.id}`}>
+                                        <CreditCard className="mr-1.5 size-4" />
+                                        Proses Bayar
+                                    </Link>
+                                </Button>
+                            )}
+                            {order.payment?.status === 'paid' && (
+                                <Button asChild variant="outline" size="sm">
+                                    <Link href={`/payments/${order.payment.id}/receipt`}>
+                                        <Printer className="mr-1.5 size-4" />
+                                        Cetak Nota
+                                    </Link>
+                                </Button>
+                            )}
+                        </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge status={order.status} />
-                        {order.status === 'ready_for_pickup' && (
-                            <Button asChild>
-                                <Link href={`/admin/payments/orders/${order.id}`}>
-                                    <CreditCard className="mr-1.5 size-4" />
-                                    Proses pembayaran
-                                </Link>
-                            </Button>
-                        )}
-                        {order.payment?.status === 'paid' && (
-                            <Button asChild variant="outline">
-                                <Link href={`/payments/${order.payment.id}/receipt`}>
-                                    <Printer className="mr-1.5 size-4" />
-                                    Cetak nota
-                                </Link>
-                            </Button>
-                        )}
-                    </div>
-                </div>
 
-                <div className="rounded-2xl border border-border bg-card p-5">
-                    <OrderProgressStepper status={order.status} />
-                </div>
+                    <div className="relative flex items-center">
+                        <span className="-ml-2.5 size-5 shrink-0 rounded-full border border-border bg-background" />
+                        <div className="w-full border-t border-dashed border-border" />
+                        <span className="-mr-2.5 size-5 shrink-0 rounded-full border border-border bg-background" />
+                    </div>
+
+                    <div className="px-6 py-5">
+                        <OrderProgressStepper status={order.status} />
+                    </div>
+                </section>
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     <div className="space-y-6 lg:col-span-2">

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Payment;
 use App\Models\ServiceOrder;
 use App\Models\SparePart;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,9 +26,14 @@ class DashboardController extends Controller
             ];
 
             $recentOrders = (clone $scopeQuery)
-                ->with(['customer:id,name', 'technician:id,name', 'deviceCategory:id,name'])
+                ->with([
+                    'customer:id,name',
+                    'technician:id,name',
+                    'deviceCategory:id,name',
+                    'payment:id,service_order_id,status,total_amount',
+                ])
                 ->latest()
-                ->take(6)
+                ->take(12)
                 ->get();
         } elseif ($user->isTechnician()) {
             $scopeQuery = ServiceOrder::where('technician_id', $user->id);
@@ -41,9 +46,14 @@ class DashboardController extends Controller
             ];
 
             $recentOrders = (clone $scopeQuery)
-                ->with(['customer:id,name', 'deviceCategory:id,name'])
+                ->with([
+                    'customer:id,name',
+                    'technician:id,name',
+                    'deviceCategory:id,name',
+                    'payment:id,service_order_id,status,total_amount',
+                ])
                 ->latest()
-                ->take(6)
+                ->take(12)
                 ->get();
         } else {
             $scopeQuery = ServiceOrder::where('customer_id', $user->id);
@@ -56,9 +66,13 @@ class DashboardController extends Controller
             ];
 
             $recentOrders = (clone $scopeQuery)
-                ->with(['technician:id,name', 'deviceCategory:id,name'])
+                ->with([
+                    'technician:id,name',
+                    'deviceCategory:id,name',
+                    'payment:id,service_order_id,status,total_amount',
+                ])
                 ->latest()
-                ->take(6)
+                ->take(12)
                 ->get();
         }
 

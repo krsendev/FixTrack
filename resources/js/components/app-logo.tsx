@@ -6,10 +6,10 @@ export default function AppLogo() {
 
     return (
         <div className="flex items-center gap-2.5">
-            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs">
                 <AppLogoIcon className="size-4.5" />
             </div>
-            <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">
+            <span className="font-display truncate text-base font-bold tracking-tight text-foreground">
                 {name || 'FixTrack'}
             </span>
         </div>

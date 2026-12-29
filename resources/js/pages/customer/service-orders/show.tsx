@@ -58,38 +58,46 @@ export default function CustomerServiceOrderShow({ order }: { order: CustomerOrd
         <>
             <Head title={`Tiket ${order.ticket_code}`} />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <p className="font-mono text-sm font-semibold text-primary">{order.ticket_code}</p>
-                        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">
-                            {order.device_brand} {order.device_model}
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            {order.device_category.name} · Diajukan {formatDateTime(order.created_at)}
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge status={order.status} />
-                        <Button asChild variant="outline" size="sm">
-                            <Link href={`/track?ticket=${encodeURIComponent(order.ticket_code)}`}>
-                                <ExternalLink className="mr-1.5 size-3.5" />
-                                Link lacak publik
-                            </Link>
-                        </Button>
-                        {order.payment?.status === 'paid' && (
-                            <Button asChild size="sm">
-                                <Link href={`/payments/${order.payment.id}/receipt`}>
-                                    <Printer className="mr-1.5 size-3.5" />
-                                    Lihat / cetak nota
+                <section className="surface-tactile overflow-hidden rounded-2xl border border-border bg-card">
+                    <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-5">
+                        <div>
+                            <p className="font-mono text-xs font-semibold text-primary">{order.ticket_code}</p>
+                            <h1 className="font-display mt-0.5 text-2xl font-bold tracking-tight">
+                                {order.device_brand} {order.device_model}
+                            </h1>
+                            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                                {order.device_category.name} · {formatDateTime(order.created_at)}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <StatusBadge status={order.status} />
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={`/track?ticket=${encodeURIComponent(order.ticket_code)}`}>
+                                    <ExternalLink className="mr-1.5 size-3.5" />
+                                    Tracking Publik
                                 </Link>
                             </Button>
-                        )}
+                            {order.payment?.status === 'paid' && (
+                                <Button asChild size="sm">
+                                    <Link href={`/payments/${order.payment.id}/receipt`}>
+                                        <Printer className="mr-1.5 size-3.5" />
+                                        Cetak Nota
+                                    </Link>
+                                </Button>
+                            )}
+                        </div>
                     </div>
-                </div>
 
-                <div className="rounded-2xl border border-border bg-card p-5">
-                    <OrderProgressStepper status={order.status} />
-                </div>
+                    <div className="relative flex items-center">
+                        <span className="-ml-2.5 size-5 shrink-0 rounded-full border border-border bg-background" />
+                        <div className="w-full border-t border-dashed border-border" />
+                        <span className="-mr-2.5 size-5 shrink-0 rounded-full border border-border bg-background" />
+                    </div>
+
+                    <div className="px-6 py-5">
+                        <OrderProgressStepper status={order.status} />
+                    </div>
+                </section>
 
                 {order.status === 'waiting_approval' && (
                     <section className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 dark:border-amber-700 dark:bg-amber-950/30">

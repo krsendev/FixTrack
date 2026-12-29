@@ -43,30 +43,30 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
     return (
         <>
             <Head title={`Nota ${payment.invoice_number}`} />
-            <div className="min-h-screen bg-background px-4 py-8">
+            <div className="bg-dot-grid min-h-screen px-4 py-8">
                 <div className="no-print mx-auto mb-4 flex max-w-2xl items-center justify-between gap-2">
-                    <Button asChild variant="outline" size="sm">
+                    <Button asChild variant="outline" size="sm" className="bg-card">
                         <Link href={backUrl}>
                             <ArrowLeft className="mr-1.5 size-4" />
                             Kembali
                         </Link>
                     </Button>
-                    <Button size="sm" onClick={() => window.print()}>
+                    <Button size="sm" onClick={() => window.print()} className="font-semibold">
                         <Printer className="mr-1.5 size-4" />
-                        Cetak nota / Simpan PDF
+                        Cetak Nota / PDF
                     </Button>
                 </div>
 
-                <article className="print-sheet mx-auto max-w-2xl rounded-2xl border border-border bg-card p-8 shadow-sm">
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
+                <article className="print-sheet surface-tactile mx-auto max-w-2xl overflow-hidden rounded-2xl border border-border bg-card">
+                    <div className="flex flex-wrap items-start justify-between gap-4 px-8 py-6">
                         <div className="flex items-center gap-3">
                             <div className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                                <AppLogoIcon className="size-6" />
+                                <AppLogoIcon className="size-5" />
                             </div>
                             <div>
-                                <h1 className="text-xl font-bold tracking-tight">FixTrack</h1>
-                                <p className="text-xs text-muted-foreground">
-                                    Layanan Servis & Tracking Perbaikan Gadget
+                                <h1 className="font-display text-xl font-bold tracking-tight">FixTrack</h1>
+                                <p className="font-mono text-[11px] text-muted-foreground uppercase">
+                                    Sertifikat Servis &amp; Garansi
                                 </p>
                             </div>
                         </div>
@@ -74,123 +74,132 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                             <p className="font-mono text-sm font-bold text-primary">
                                 {payment.invoice_number}
                             </p>
-                            <p className="text-xs text-muted-foreground">
-                                Tiket: <span className="font-mono">{order.ticket_code}</span>
+                            <p className="font-mono text-xs text-muted-foreground">
+                                {order.ticket_code}
                             </p>
-                            <span className="mt-1 inline-block rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                            <span className="mt-1 inline-block rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800">
                                 LUNAS
                             </span>
                         </div>
                     </div>
 
-                    <div className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
-                        <div>
-                            <p className="text-xs font-medium text-muted-foreground">Pelanggan</p>
-                            <p className="mt-0.5 font-semibold">{order.customer.name}</p>
-                            <p className="text-xs text-muted-foreground">{order.customer.phone ?? '-'}</p>
-                            <p className="text-xs text-muted-foreground">{order.customer.address ?? '-'}</p>
-                        </div>
-                        <div className="sm:text-right">
-                            <p className="text-xs font-medium text-muted-foreground">Perangkat</p>
-                            <p className="mt-0.5 font-semibold">
-                                {order.device_brand} {order.device_model}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                                {order.device_category.name}
-                                {order.serial_number ? ` · SN: ${order.serial_number}` : ''}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                                Teknisi: {order.technician?.name ?? '-'}
-                            </p>
-                        </div>
+                    {/* Ticket Perforation Seam */}
+                    <div className="no-print relative flex items-center">
+                        <span className="-ml-2.5 size-5 shrink-0 rounded-full border border-border bg-background" />
+                        <div className="w-full border-t border-dashed border-border" />
+                        <span className="-mr-2.5 size-5 shrink-0 rounded-full border border-border bg-background" />
                     </div>
 
-                    <div className="mt-6 overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-y border-border text-xs text-muted-foreground">
-                                <tr>
-                                    <th className="py-2.5 pr-4 font-medium">Deskripsi</th>
-                                    <th className="py-2.5 pr-4 font-medium">Qty</th>
-                                    <th className="py-2.5 text-right font-medium">Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border/70">
-                                {order.items.length === 0 && order.parts.length === 0 ? (
-                                    <tr>
-                                        <td className="py-2.5 pr-4">Biaya Servis</td>
-                                        <td className="py-2.5 pr-4 tabular-nums">1</td>
-                                        <td className="py-2.5 text-right tabular-nums">
-                                            {formatRupiah(payment.service_total)}
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    <>
-                                        {order.items.map((item) => (
-                                            <tr key={`i-${item.id}`}>
-                                                <td className="py-2.5 pr-4">{item.description}</td>
-                                                <td className="py-2.5 pr-4 tabular-nums">1</td>
-                                                <td className="py-2.5 text-right tabular-nums">
-                                                    {formatRupiah(item.fee)}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                        {order.parts.map((part) => (
-                                            <tr key={`p-${part.id}`}>
-                                                <td className="py-2.5 pr-4">
-                                                    {part.spare_part.name}
-                                                    <span className="ml-1 font-mono text-xs text-muted-foreground">
-                                                        ({part.spare_part.sku})
-                                                    </span>
-                                                </td>
-                                                <td className="py-2.5 pr-4 tabular-nums">{part.quantity}</td>
-                                                <td className="py-2.5 text-right tabular-nums">
-                                                    {formatRupiah(part.subtotal)}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
-                        <div className="flex justify-between">
-                            <span className="text-muted-foreground">Total Jasa</span>
-                            <span className="tabular-nums">{formatRupiah(payment.service_total)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-muted-foreground">Total Sparepart</span>
-                            <span className="tabular-nums">{formatRupiah(payment.parts_total)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-muted-foreground">Diskon</span>
-                            <span className="tabular-nums">- {formatRupiah(payment.discount)}</span>
-                        </div>
-                        <div className="flex justify-between border-t border-border pt-2.5 text-base font-bold">
-                            <span>Total Dibayar</span>
-                            <span className="tabular-nums text-primary">
-                                {formatRupiah(payment.total_amount)}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-muted/50 p-4 text-xs">
-                        <div className="flex items-start gap-2">
-                            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <div className="px-8 py-6">
+                        <div className="grid gap-4 text-sm sm:grid-cols-2">
                             <div>
-                                <p className="font-semibold text-foreground">
-                                    Garansi servis {order.warranty_days} hari
+                                <p className="font-mono text-[11px] text-muted-foreground uppercase">Pelanggan</p>
+                                <p className="font-display mt-0.5 font-bold">{order.customer.name}</p>
+                                <p className="text-xs text-muted-foreground">{order.customer.phone ?? '-'}</p>
+                                <p className="text-xs text-muted-foreground">{order.customer.address ?? '-'}</p>
+                            </div>
+                            <div className="sm:text-right">
+                                <p className="font-mono text-[11px] text-muted-foreground uppercase">Perangkat</p>
+                                <p className="font-display mt-0.5 font-bold">
+                                    {order.device_brand} {order.device_model}
                                 </p>
-                                <p className="text-muted-foreground">
-                                    Berlaku s/d {formatDate(warrantyUntil)} untuk kerusakan yang sama.
+                                <p className="text-xs text-muted-foreground">
+                                    {order.device_category.name}
+                                    {order.serial_number ? ` · SN: ${order.serial_number}` : ''}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                    Teknisi: {order.technician?.name ?? '-'}
                                 </p>
                             </div>
                         </div>
-                        <div className="text-right text-muted-foreground">
-                            <p>Metode: {PAYMENT_METHOD_LABELS[payment.payment_method] ?? payment.payment_method}</p>
-                            <p>Lunas: {formatDateTime(payment.paid_at)}</p>
-                            <p>Kasir: {payment.processor?.name ?? '-'}</p>
+
+                        <div className="mt-6 overflow-x-auto">
+                            <table className="w-full text-left text-sm">
+                                <thead className="border-y border-border text-xs text-muted-foreground">
+                                    <tr>
+                                        <th className="py-2.5 pr-4 font-medium">Deskripsi</th>
+                                        <th className="py-2.5 pr-4 font-medium">Qty</th>
+                                        <th className="py-2.5 text-right font-medium">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border/70">
+                                    {order.items.length === 0 && order.parts.length === 0 ? (
+                                        <tr>
+                                            <td className="py-2.5 pr-4">Biaya Servis</td>
+                                            <td className="py-2.5 pr-4 font-mono tabular-nums">1</td>
+                                            <td className="py-2.5 text-right font-mono tabular-nums">
+                                                {formatRupiah(payment.service_total)}
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        <>
+                                            {order.items.map((item) => (
+                                                <tr key={`i-${item.id}`}>
+                                                    <td className="py-2.5 pr-4">{item.description}</td>
+                                                    <td className="py-2.5 pr-4 font-mono tabular-nums">1</td>
+                                                    <td className="py-2.5 text-right font-mono tabular-nums">
+                                                        {formatRupiah(item.fee)}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {order.parts.map((part) => (
+                                                <tr key={`p-${part.id}`}>
+                                                    <td className="py-2.5 pr-4">
+                                                        {part.spare_part.name}
+                                                        <span className="ml-1 font-mono text-xs text-muted-foreground">
+                                                            ({part.spare_part.sku})
+                                                        </span>
+                                                    </td>
+                                                    <td className="py-2.5 pr-4 font-mono tabular-nums">{part.quantity}</td>
+                                                    <td className="py-2.5 text-right font-mono tabular-nums">
+                                                        {formatRupiah(part.subtotal)}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
+                            <div className="flex justify-between">
+                                <span className="text-muted-foreground">Subtotal Jasa</span>
+                                <span className="font-mono tabular-nums">{formatRupiah(payment.service_total)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="text-muted-foreground">Subtotal Sparepart</span>
+                                <span className="font-mono tabular-nums">{formatRupiah(payment.parts_total)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                                <span className="text-muted-foreground">Diskon</span>
+                                <span className="font-mono tabular-nums">- {formatRupiah(payment.discount)}</span>
+                            </div>
+                            <div className="flex justify-between border-t border-border pt-2.5 text-base font-bold">
+                                <span className="font-display">Total Dibayar</span>
+                                <span className="font-mono tabular-nums text-primary">
+                                    {formatRupiah(payment.total_amount)}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-background/70 p-4 text-xs">
+                            <div className="flex items-start gap-2.5">
+                                <ShieldCheck className="mt-0.5 size-4.5 shrink-0 text-primary" />
+                                <div>
+                                    <p className="font-display font-bold text-foreground">
+                                        Garansi Servis {order.warranty_days} Hari
+                                    </p>
+                                    <p className="text-muted-foreground">
+                                        Aktif s/d {formatDate(warrantyUntil)} untuk kerusakan yang sama.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="font-mono text-[11px] text-right text-muted-foreground">
+                                <p>Metode: {PAYMENT_METHOD_LABELS[payment.payment_method] ?? payment.payment_method}</p>
+                                <p>Lunas: {formatDateTime(payment.paid_at)}</p>
+                                <p>Kasir: {payment.processor?.name ?? '-'}</p>
+                            </div>
                         </div>
                     </div>
                 </article>

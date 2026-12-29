@@ -17,11 +17,29 @@ class PublicTrackController extends Controller
             ->orderBy('name')
             ->get();
 
-        $sampleTicket = ServiceOrder::latest()->value('ticket_code');
+        $sampleTickets = ServiceOrder::latest()
+            ->take(3)
+            ->pluck('ticket_code')
+            ->values();
+
+        $featured = ServiceOrder::with(['technician:id,name', 'deviceCategory:id,name'])
+            ->whereIn('status', ['in_progress', 'ready_for_pickup', 'waiting_approval'])
+            ->latest()
+            ->first()
+            ?? ServiceOrder::with(['technician:id,name', 'deviceCategory:id,name'])->latest()->first();
 
         return Inertia::render('welcome', [
             'categories' => $categories,
-            'sampleTicket' => $sampleTicket,
+            'sampleTicket' => $sampleTickets->first(),
+            'sampleTickets' => $sampleTickets,
+            'featuredOrder' => $featured ? [
+                'ticket_code' => $featured->ticket_code,
+                'device_name' => trim("{$featured->device_brand} {$featured->device_model}"),
+                'status' => $featured->status,
+                'technician_name' => $featured->technician ? preg_replace('/\s*\(.*?\)/', '', $featured->technician->name) : 'B. Santoso',
+                'estimated_cost' => $featured->estimated_cost,
+                'warranty_days' => $featured->warranty_days,
+            ] : null,
             'catalogCount' => ServiceCatalog::count(),
         ]);
     }
@@ -42,7 +60,6 @@ class PublicTrackController extends Controller
                 ->first();
 
             if ($found) {
-                // Hanya tampilkan informasi publik yang aman (tanpa email/HP/alamat pelanggan)
                 $order = [
                     'ticket_code' => $found->ticket_code,
                     'device_category' => $found->deviceCategory?->name,

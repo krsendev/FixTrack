@@ -20,9 +20,9 @@ const STEPS = [
 export function OrderProgressStepper({ status }: { status: string }) {
     if (status === 'cancelled') {
         return (
-            <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
-                <XCircle className="size-5 shrink-0" />
-                <span>Tiket dibatalkan</span>
+            <div className="flex items-center gap-2.5 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
+                <XCircle className="size-4.5 shrink-0" />
+                <span>Tiket servis dibatalkan</span>
             </div>
         );
     }
@@ -32,58 +32,63 @@ export function OrderProgressStepper({ status }: { status: string }) {
         STEPS.findIndex((step) => step.key === status),
     );
 
-    const progressPercent = (activeIndex / (STEPS.length - 1)) * 100;
+    const isDoneStyle = status === 'completed' || status === 'ready_for_pickup';
 
     return (
-        <div className="overflow-x-auto pb-1">
-            <div className="relative min-w-[480px]">
-                {/* Track line */}
-                <div
-                    aria-hidden
-                    className="absolute top-5 right-8 left-8 h-0.5 bg-border"
-                />
-                <div
-                    aria-hidden
-                    className="absolute top-5 left-8 h-0.5 bg-primary transition-all duration-300"
-                    style={{ width: `calc(${progressPercent}% - ${progressPercent * 0.64}px)` }}
-                />
-
-                <ol className="relative z-10 flex items-start justify-between">
-                    {STEPS.map((step, index) => {
-                        const Icon = step.icon;
-                        const isCompleted = index < activeIndex || status === 'completed';
-                        const isCurrent = index === activeIndex && status !== 'completed';
-
-                        return (
-                            <li
-                                key={step.key}
-                                className="flex w-16 flex-col items-center text-center"
-                            >
-                                <span
-                                    className={`flex size-10 items-center justify-center rounded-full border-2 transition-colors ${
-                                        isCompleted
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : isCurrent
-                                              ? 'border-primary bg-accent text-primary ring-4 ring-primary/15'
-                                              : 'border-border bg-card text-muted-foreground'
-                                    }`}
-                                >
-                                    <Icon className="size-4.5" />
-                                </span>
-                                <span
-                                    className={`mt-2 text-xs font-medium ${
-                                        isCurrent || isCompleted
-                                            ? 'text-foreground'
-                                            : 'text-muted-foreground'
-                                    }`}
-                                >
-                                    {step.label}
-                                </span>
-                            </li>
-                        );
-                    })}
-                </ol>
+        <div className="space-y-3">
+            {/* 6-Segment Illuminated LED Bar */}
+            <div className="grid grid-cols-6 gap-1.5" role="progressbar" aria-valuenow={activeIndex + 1} aria-valuemin={1} aria-valuemax={6}>
+                {STEPS.map((step, idx) => {
+                    const lit = idx <= activeIndex;
+                    return (
+                        <div
+                            key={step.key}
+                            className={`h-2.5 rounded-full transition-colors ${
+                                lit
+                                    ? isDoneStyle
+                                        ? 'bg-emerald-500'
+                                        : 'bg-primary'
+                                    : 'bg-muted'
+                            }`}
+                        />
+                    );
+                })}
             </div>
+
+            {/* Stage Labels + Icons */}
+            <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {STEPS.map((step, idx) => {
+                    const Icon = step.icon;
+                    const isCompleted = idx < activeIndex || status === 'completed';
+                    const isCurrent = idx === activeIndex && status !== 'completed';
+
+                    return (
+                        <li
+                            key={step.key}
+                            className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-colors ${
+                                isCurrent
+                                    ? 'border-primary/40 bg-accent font-semibold text-accent-foreground'
+                                    : isCompleted
+                                      ? 'border-border bg-card font-medium text-foreground'
+                                      : 'border-transparent bg-muted/50 text-muted-foreground'
+                            }`}
+                        >
+                            <Icon
+                                className={`size-3.5 shrink-0 ${
+                                    isCurrent
+                                        ? 'text-primary'
+                                        : isCompleted
+                                          ? isDoneStyle
+                                              ? 'text-emerald-600'
+                                              : 'text-primary'
+                                          : 'text-muted-foreground'
+                                }`}
+                            />
+                            <span className="truncate">{step.label}</span>
+                        </li>
+                    );
+                })}
+            </ol>
         </div>
     );
 }
