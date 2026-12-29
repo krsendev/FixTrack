@@ -109,7 +109,7 @@ export default function Login({ status, canResetPassword }: Props) {
 
                         <div className="border-t border-border pt-4">
                             <p className="mb-2.5 text-center text-xs text-muted-foreground">
-                                Isi cepat akun demo
+                                Coba masuk dengan akun demo
                             </p>
                             <div className="grid grid-cols-3 gap-2">
                                 {DEMO_ACCOUNTS.map(({ role, email: demoEmail, icon: Icon }) => (
@@ -117,7 +117,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         key={demoEmail}
                                         type="button"
                                         onClick={() => fillDemo(demoEmail)}
-                                        className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent hover:text-primary"
+                                        className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent hover:text-primary"
                                     >
                                         <Icon className="size-4" />
                                         {role}
@@ -137,7 +137,7 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             {status && (
-                <div className="mt-4 text-center text-sm font-medium text-emerald-700">
+                <div className="mt-4 text-center text-sm font-medium text-emerald-700 dark:text-emerald-400">
                     {status}
                 </div>
             )}
@@ -146,6 +146,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Masuk',
-    description: 'Pilih akun demo atau masukkan email Anda.',
+    title: 'Masuk ke FixTrack',
+    description: 'Masuk untuk memantau atau mengelola servis perangkat Anda.',
 };

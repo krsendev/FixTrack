@@ -38,10 +38,10 @@ export const formatDate = (value: string | null | undefined): string => {
 
 export const STATUS_OPTIONS = [
     { value: 'all', label: 'Semua Status' },
-    { value: 'pending', label: 'Menunggu Antrean' },
-    { value: 'diagnosing', label: 'Sedang Didiagnosa' },
-    { value: 'waiting_approval', label: 'Menunggu Persetujuan' },
-    { value: 'in_progress', label: 'Sedang Dikerjakan' },
+    { value: 'pending', label: 'Menunggu' },
+    { value: 'diagnosing', label: 'Pengecekan' },
+    { value: 'waiting_approval', label: 'Perlu Konfirmasi' },
+    { value: 'in_progress', label: 'Diperbaiki' },
     { value: 'ready_for_pickup', label: 'Siap Diambil' },
     { value: 'completed', label: 'Selesai' },
     { value: 'cancelled', label: 'Dibatalkan' },
@@ -60,7 +60,7 @@ export const ROLE_LABELS: Record<string, string> = {
 };
 
 export const APPROVAL_LABELS: Record<string, string> = {
-    pending: 'Menunggu Keputusan',
+    pending: 'Menunggu Konfirmasi',
     approved: 'Disetujui',
     rejected: 'Ditolak',
 };

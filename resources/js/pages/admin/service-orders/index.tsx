@@ -60,18 +60,18 @@ export default function AdminServiceOrdersIndex({
                             <button
                                 type="button"
                                 onClick={() => setViewMode('board')}
-                                className={`rounded-md px-3 py-1.5 ${
+                                className={`cursor-pointer rounded-md px-3 py-1.5 ${
                                     viewMode === 'board'
                                         ? 'bg-card text-foreground shadow-2xs'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
                             >
-                                Board
+                                Kartu
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setViewMode('table')}
-                                className={`rounded-md px-3 py-1.5 ${
+                                className={`cursor-pointer rounded-md px-3 py-1.5 ${
                                     viewMode === 'table'
                                         ? 'bg-card text-foreground shadow-2xs'
                                         : 'text-muted-foreground hover:text-foreground'
@@ -83,7 +83,7 @@ export default function AdminServiceOrdersIndex({
                         <Button asChild size="sm" className="font-semibold">
                             <Link href="/admin/service-orders/create">
                                 <Plus className="mr-1 size-4" />
-                                Walk-in
+                                Input Servis
                             </Link>
                         </Button>
                     </div>
@@ -182,12 +182,12 @@ export default function AdminServiceOrdersIndex({
                                             </td>
                                             <td className="px-4 py-3">
                                                 {order.technician?.name ?? (
-                                                    <span className="text-xs font-medium text-amber-700">
-                                                        Belum ditugaskan
+                                                    <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                                                        Belum ada teknisi
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 font-mono text-xs font-semibold tabular-nums">
+                                            <td className="px-4 py-3 text-xs font-semibold tabular-nums">
                                                 {order.payment?.status === 'paid'
                                                     ? formatRupiah(order.payment.total_amount)
                                                     : formatRupiah(order.estimated_cost)}

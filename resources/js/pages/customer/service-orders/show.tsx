@@ -65,8 +65,8 @@ export default function CustomerServiceOrderShow({ order }: { order: CustomerOrd
                             <h1 className="font-display mt-0.5 text-2xl font-bold tracking-tight">
                                 {order.device_brand} {order.device_model}
                             </h1>
-                            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                                {order.device_category.name} · {formatDateTime(order.created_at)}
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                {order.device_category.name} • {formatDateTime(order.created_at)}
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -74,7 +74,7 @@ export default function CustomerServiceOrderShow({ order }: { order: CustomerOrd
                             <Button asChild variant="outline" size="sm">
                                 <Link href={`/track?ticket=${encodeURIComponent(order.ticket_code)}`}>
                                     <ExternalLink className="mr-1.5 size-3.5" />
-                                    Tracking Publik
+                                    Halaman Cek Servis
                                 </Link>
                             </Button>
                             {order.payment?.status === 'paid' && (
@@ -235,7 +235,7 @@ export default function CustomerServiceOrderShow({ order }: { order: CustomerOrd
                         </section>
 
                         <section className="rounded-2xl border border-border bg-card p-5">
-                            <h2 className="mb-5 text-base font-semibold">Riwayat Progres Servis</h2>
+                            <h2 className="mb-5 text-base font-semibold">Riwayat Pengerjaan</h2>
                             <ServiceTimeline logs={order.logs} />
                         </section>
                     </div>

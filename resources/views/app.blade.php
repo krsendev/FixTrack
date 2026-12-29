@@ -4,14 +4,14 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- Default light theme; only apply dark when explicitly selected --}}
+        {{-- Default light theme; only apply dark when explicitly selected by user --}}
         <script>
             (function() {
-                const appearance = '{{ $appearance ?? "light" }}';
+                const stored = localStorage.getItem('appearance');
+                const theme = stored === 'dark' ? 'dark' : '{{ ($appearance ?? "light") === "dark" ? "dark" : "light" }}';
 
-                if (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    document.documentElement.classList.add('dark');
-                }
+                document.documentElement.classList.toggle('dark', theme === 'dark');
+                document.documentElement.style.colorScheme = theme;
             })();
         </script>
 

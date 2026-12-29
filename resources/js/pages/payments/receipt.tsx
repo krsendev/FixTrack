@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, Printer, ShieldCheck } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { formatDate, formatDateTime, formatRupiah, PAYMENT_METHOD_LABELS } from '@/lib/format';
 
@@ -43,7 +44,7 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
     return (
         <>
             <Head title={`Nota ${payment.invoice_number}`} />
-            <div className="bg-dot-grid min-h-screen px-4 py-8">
+            <div className="bg-dot-grid min-h-screen px-4 py-8 text-foreground">
                 <div className="no-print mx-auto mb-4 flex max-w-2xl items-center justify-between gap-2">
                     <Button asChild variant="outline" size="sm" className="bg-card">
                         <Link href={backUrl}>
@@ -51,10 +52,13 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                             Kembali
                         </Link>
                     </Button>
-                    <Button size="sm" onClick={() => window.print()} className="font-semibold">
-                        <Printer className="mr-1.5 size-4" />
-                        Cetak Nota / PDF
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <ThemeToggle />
+                        <Button size="sm" onClick={() => window.print()} className="font-semibold">
+                            <Printer className="mr-1.5 size-4" />
+                            Cetak Nota / PDF
+                        </Button>
+                    </div>
                 </div>
 
                 <article className="print-sheet surface-tactile mx-auto max-w-2xl overflow-hidden rounded-2xl border border-border bg-card">
@@ -65,8 +69,8 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                             </div>
                             <div>
                                 <h1 className="font-display text-xl font-bold tracking-tight">FixTrack</h1>
-                                <p className="font-mono text-[11px] text-muted-foreground uppercase">
-                                    Sertifikat Servis &amp; Garansi
+                                <p className="text-xs text-muted-foreground">
+                                    Nota Servis &amp; Garansi
                                 </p>
                             </div>
                         </div>
@@ -77,8 +81,8 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                             <p className="font-mono text-xs text-muted-foreground">
                                 {order.ticket_code}
                             </p>
-                            <span className="mt-1 inline-block rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800">
-                                LUNAS
+                            <span className="mt-1.5 inline-block rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                Lunas
                             </span>
                         </div>
                     </div>
@@ -93,19 +97,26 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                     <div className="px-8 py-6">
                         <div className="grid gap-4 text-sm sm:grid-cols-2">
                             <div>
-                                <p className="font-mono text-[11px] text-muted-foreground uppercase">Pelanggan</p>
+                                <p className="text-xs font-medium text-muted-foreground">Pelanggan</p>
                                 <p className="font-display mt-0.5 font-bold">{order.customer.name}</p>
                                 <p className="text-xs text-muted-foreground">{order.customer.phone ?? '-'}</p>
                                 <p className="text-xs text-muted-foreground">{order.customer.address ?? '-'}</p>
                             </div>
                             <div className="sm:text-right">
-                                <p className="font-mono text-[11px] text-muted-foreground uppercase">Perangkat</p>
+                                <p className="text-xs font-medium text-muted-foreground">Perangkat</p>
                                 <p className="font-display mt-0.5 font-bold">
                                     {order.device_brand} {order.device_model}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
                                     {order.device_category.name}
-                                    {order.serial_number ? ` · SN: ${order.serial_number}` : ''}
+                                    {order.serial_number ? (
+                                        <>
+                                            {' '}
+                                            • SN: <span className="font-mono">{order.serial_number}</span>
+                                        </>
+                                    ) : (
+                                        ''
+                                    )}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
                                     Teknisi: {order.technician?.name ?? '-'}
@@ -118,7 +129,7 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                                 <thead className="border-y border-border text-xs text-muted-foreground">
                                     <tr>
                                         <th className="py-2.5 pr-4 font-medium">Deskripsi</th>
-                                        <th className="py-2.5 pr-4 font-medium">Qty</th>
+                                        <th className="py-2.5 pr-4 font-medium">Jumlah</th>
                                         <th className="py-2.5 text-right font-medium">Subtotal</th>
                                     </tr>
                                 </thead>
@@ -126,8 +137,8 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                                     {order.items.length === 0 && order.parts.length === 0 ? (
                                         <tr>
                                             <td className="py-2.5 pr-4">Biaya Servis</td>
-                                            <td className="py-2.5 pr-4 font-mono tabular-nums">1</td>
-                                            <td className="py-2.5 text-right font-mono tabular-nums">
+                                            <td className="py-2.5 pr-4 tabular-nums">1</td>
+                                            <td className="py-2.5 text-right tabular-nums">
                                                 {formatRupiah(payment.service_total)}
                                             </td>
                                         </tr>
@@ -136,8 +147,8 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                                             {order.items.map((item) => (
                                                 <tr key={`i-${item.id}`}>
                                                     <td className="py-2.5 pr-4">{item.description}</td>
-                                                    <td className="py-2.5 pr-4 font-mono tabular-nums">1</td>
-                                                    <td className="py-2.5 text-right font-mono tabular-nums">
+                                                    <td className="py-2.5 pr-4 tabular-nums">1</td>
+                                                    <td className="py-2.5 text-right tabular-nums">
                                                         {formatRupiah(item.fee)}
                                                     </td>
                                                 </tr>
@@ -146,12 +157,12 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                                                 <tr key={`p-${part.id}`}>
                                                     <td className="py-2.5 pr-4">
                                                         {part.spare_part.name}
-                                                        <span className="ml-1 font-mono text-xs text-muted-foreground">
+                                                        <span className="ml-1.5 font-mono text-xs text-muted-foreground">
                                                             ({part.spare_part.sku})
                                                         </span>
                                                     </td>
-                                                    <td className="py-2.5 pr-4 font-mono tabular-nums">{part.quantity}</td>
-                                                    <td className="py-2.5 text-right font-mono tabular-nums">
+                                                    <td className="py-2.5 pr-4 tabular-nums">{part.quantity}</td>
+                                                    <td className="py-2.5 text-right tabular-nums">
                                                         {formatRupiah(part.subtotal)}
                                                     </td>
                                                 </tr>
@@ -165,19 +176,19 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                         <div className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">Subtotal Jasa</span>
-                                <span className="font-mono tabular-nums">{formatRupiah(payment.service_total)}</span>
+                                <span className="tabular-nums">{formatRupiah(payment.service_total)}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">Subtotal Sparepart</span>
-                                <span className="font-mono tabular-nums">{formatRupiah(payment.parts_total)}</span>
+                                <span className="tabular-nums">{formatRupiah(payment.parts_total)}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">Diskon</span>
-                                <span className="font-mono tabular-nums">- {formatRupiah(payment.discount)}</span>
+                                <span className="tabular-nums">- {formatRupiah(payment.discount)}</span>
                             </div>
                             <div className="flex justify-between border-t border-border pt-2.5 text-base font-bold">
                                 <span className="font-display">Total Dibayar</span>
-                                <span className="font-mono tabular-nums text-primary">
+                                <span className="tabular-nums text-primary">
                                     {formatRupiah(payment.total_amount)}
                                 </span>
                             </div>
@@ -191,13 +202,13 @@ export default function PaymentReceipt({ payment }: { payment: ReceiptPayment })
                                         Garansi Servis {order.warranty_days} Hari
                                     </p>
                                     <p className="text-muted-foreground">
-                                        Aktif s/d {formatDate(warrantyUntil)} untuk kerusakan yang sama.
+                                        Berlaku sampai {formatDate(warrantyUntil)} untuk kerusakan yang sama.
                                     </p>
                                 </div>
                             </div>
-                            <div className="font-mono text-[11px] text-right text-muted-foreground">
+                            <div className="text-right text-muted-foreground">
                                 <p>Metode: {PAYMENT_METHOD_LABELS[payment.payment_method] ?? payment.payment_method}</p>
-                                <p>Lunas: {formatDateTime(payment.paid_at)}</p>
+                                <p>Dibayar: {formatDateTime(payment.paid_at)}</p>
                                 <p>Kasir: {payment.processor?.name ?? '-'}</p>
                             </div>
                         </div>

@@ -5,6 +5,7 @@ import AppLogoIcon from '@/components/app-logo-icon';
 import { OrderProgressStepper } from '@/components/order-progress-stepper';
 import { ServiceTimeline, type TimelineLog } from '@/components/service-timeline';
 import { StatusBadge } from '@/components/status-badge';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { APPROVAL_LABELS, formatDateTime, formatRupiah } from '@/lib/format';
 import { dashboard, login } from '@/routes';
@@ -54,10 +55,10 @@ export default function PublicTrackPage({
 
     return (
         <>
-            <Head title="Lacak Tiket" />
+            <Head title="Cek Status Servis" />
             <div className="bg-dot-grid min-h-screen text-foreground">
                 <header className="border-b border-border bg-card/95 backdrop-blur-xs">
-                    <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-4 sm:px-6">
+                    <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
                         <Link href="/" className="flex items-center gap-2.5">
                             <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                                 <AppLogoIcon className="size-4.5" />
@@ -67,6 +68,7 @@ export default function PublicTrackPage({
                             </span>
                         </Link>
                         <div className="flex items-center gap-2">
+                            <ThemeToggle />
                             <Button asChild variant="ghost" size="sm">
                                 <Link href="/">
                                     <ArrowLeft className="mr-1.5 size-4" />
@@ -83,6 +85,15 @@ export default function PublicTrackPage({
                 </header>
 
                 <main className="mx-auto max-w-4xl space-y-5 px-4 py-8 sm:px-6">
+                    <div>
+                        <h1 className="font-display text-2xl font-bold tracking-tight">
+                            Cek Status Servis
+                        </h1>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Masukkan nomor servis pada tanda terima Anda untuk melihat progres terbaru.
+                        </p>
+                    </div>
+
                     <form
                         onSubmit={handleSubmit}
                         className="surface-tactile flex items-center gap-2 rounded-xl border border-input bg-card p-1.5 focus-within:border-primary"
@@ -91,17 +102,18 @@ export default function PublicTrackPage({
                             type="text"
                             value={ticket}
                             onChange={(e) => setTicket(e.target.value)}
-                            placeholder="SRV-20261227-001"
-                            aria-label="Kode tiket servis"
-                            className="h-10 flex-1 bg-transparent px-3 font-mono text-sm font-medium text-foreground placeholder:text-muted-foreground focus:outline-none"
+                            placeholder="Contoh: SRV-20261227-001"
+                            aria-label="Nomor servis"
+                            className="h-10 flex-1 bg-transparent px-3 font-mono text-sm font-medium text-foreground placeholder:font-sans placeholder:text-muted-foreground focus:outline-none"
                         />
                         <Button type="submit" className="h-10 px-5 font-semibold">
-                            Lacak
+                            Cek Status
                         </Button>
                     </form>
 
                     {sampleTickets.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs text-muted-foreground">Contoh nomor servis:</span>
                             {sampleTickets.map((code) => (
                                 <button
                                     key={code}
@@ -110,10 +122,10 @@ export default function PublicTrackPage({
                                         setTicket(code);
                                         router.get('/track', { ticket: code });
                                     }}
-                                    className={`rounded-md border border-dashed px-2.5 py-1 font-mono text-xs font-medium transition-colors ${
+                                    className={`cursor-pointer rounded-md border px-2.5 py-1 font-mono text-xs font-medium transition-colors ${
                                         ticketQuery === code
                                             ? 'border-primary bg-accent text-accent-foreground'
-                                            : 'border-input bg-card text-foreground hover:border-primary'
+                                            : 'border-border bg-card text-foreground hover:border-primary'
                                     }`}
                                 >
                                     {code}
@@ -123,25 +135,25 @@ export default function PublicTrackPage({
                     )}
 
                     {searched && !order && (
-                        <div className="surface-tactile rounded-2xl border border-rose-300 bg-rose-50 px-5 py-6 text-center text-sm font-medium text-rose-800">
-                            Tiket <span className="font-mono font-bold">{ticketQuery}</span> tidak ditemukan.
+                        <div className="surface-tactile rounded-2xl border border-rose-200 bg-rose-50 px-5 py-6 text-center text-sm font-medium text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/50 dark:text-rose-200">
+                            Nomor servis <span className="font-mono font-bold">{ticketQuery}</span> tidak ditemukan. Pastikan kode yang dimasukkan sudah benar.
                         </div>
                     )}
 
                     {order && (
                         <div className="space-y-5">
-                            {/* Perforated Hardware Diagnostic Ticket */}
+                            {/* Perforated Service Ticket */}
                             <section className="surface-tactile overflow-hidden rounded-2xl border border-border bg-card">
                                 <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-5">
                                     <div>
                                         <span className="font-mono text-xs font-semibold text-primary">
                                             {order.ticket_code}
                                         </span>
-                                        <h1 className="font-display mt-0.5 text-2xl font-bold tracking-tight">
+                                        <h2 className="font-display mt-0.5 text-2xl font-bold tracking-tight">
                                             {order.device_brand} {order.device_model}
-                                        </h1>
-                                        <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                                            {order.device_category ?? '-'} · {formatDateTime(order.created_at)}
+                                        </h2>
+                                        <p className="mt-0.5 text-xs text-muted-foreground">
+                                            {order.device_category ?? '-'} • Masuk {formatDateTime(order.created_at)}
                                         </p>
                                     </div>
                                     <StatusBadge status={order.status} />
@@ -159,51 +171,51 @@ export default function PublicTrackPage({
 
                                     <div className="grid gap-3 sm:grid-cols-2">
                                         <div className="rounded-xl border border-border bg-background/70 p-4">
-                                            <p className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
-                                                Keluhan
+                                            <p className="text-xs font-medium text-muted-foreground">
+                                                Keluhan Kerusakan
                                             </p>
                                             <p className="mt-1 text-sm">{order.problem_description}</p>
                                         </div>
                                         <div className="rounded-xl border border-border bg-background/70 p-4">
-                                            <p className="font-mono text-[11px] font-medium text-muted-foreground uppercase">
-                                                Diagnosa Teknisi
+                                            <p className="text-xs font-medium text-muted-foreground">
+                                                Hasil Pengecekan Teknisi
                                             </p>
                                             <p className="mt-1 text-sm">
-                                                {order.diagnosis_notes ?? 'Menunggu pemeriksaan.'}
+                                                {order.diagnosis_notes ?? 'Menunggu pengecekan oleh teknisi.'}
                                             </p>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* 3-Cell Divided Telemetry Footer */}
+                                {/* 3-Cell Divided Info Footer */}
                                 <div className="grid grid-cols-3 divide-x divide-border border-t border-border">
                                     <div className="px-5 py-3.5">
-                                        <p className="text-[11px] text-muted-foreground">Teknisi</p>
+                                        <p className="text-xs text-muted-foreground">Teknisi</p>
                                         <p className="font-display mt-0.5 truncate text-sm font-bold">
-                                            {order.technician_name?.replace(/\s*\(.*?\)/, '') ?? 'Menunggu'}
+                                            {order.technician_name?.replace(/\s*\(.*?\)/, '') ?? 'Belum ada teknisi'}
                                         </p>
                                     </div>
                                     <div className="px-5 py-3.5">
-                                        <p className="text-[11px] text-muted-foreground">
+                                        <p className="text-xs text-muted-foreground">
                                             {order.payment?.status === 'paid'
                                                 ? `Lunas (${order.payment.invoice_number})`
-                                                : (APPROVAL_LABELS[order.approval_status] ?? 'Estimasi')}
+                                                : (APPROVAL_LABELS[order.approval_status] ?? 'Estimasi Biaya')}
                                         </p>
                                         <p className="font-display mt-0.5 truncate text-sm font-bold tabular-nums">
                                             {formatRupiah(order.payment?.total_amount ?? order.estimated_cost)}
                                         </p>
                                     </div>
                                     <div className="px-5 py-3.5">
-                                        <p className="text-[11px] text-muted-foreground">Garansi</p>
+                                        <p className="text-xs text-muted-foreground">Garansi</p>
                                         <p className="font-display mt-0.5 text-sm font-bold tabular-nums">
-                                            {order.warranty_days} Hari
+                                            {order.warranty_days} hari
                                         </p>
                                     </div>
                                 </div>
                             </section>
 
                             <section className="surface-tactile rounded-2xl border border-border bg-card p-6">
-                                <h2 className="font-display mb-5 text-base font-bold">Log Progres</h2>
+                                <h2 className="font-display mb-5 text-base font-bold">Riwayat Pengerjaan</h2>
                                 <ServiceTimeline logs={order.logs} />
                             </section>
                         </div>

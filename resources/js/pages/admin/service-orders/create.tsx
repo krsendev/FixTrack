@@ -35,12 +35,12 @@ export default function AdminServiceOrderCreate({
 
     return (
         <>
-            <Head title="Input Servis Walk-in" />
+            <Head title="Input Servis Baru" />
             <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 md:p-6">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">Input Servis Walk-in</h1>
+                    <h1 className="text-2xl font-semibold tracking-tight">Input Servis Baru</h1>
                     <p className="text-sm text-muted-foreground">
-                        Daftarkan unit pelanggan yang datang langsung ke konter servis.
+                        Daftarkan perangkat pelanggan yang datang langsung ke konter servis.
                     </p>
                 </div>
 
@@ -186,6 +186,6 @@ export default function AdminServiceOrderCreate({
 AdminServiceOrderCreate.layout = {
     breadcrumbs: [
         { title: 'Tiket Servis', href: '/admin/service-orders' },
-        { title: 'Input Walk-in', href: '/admin/service-orders/create' },
+        { title: 'Input Servis Baru', href: '/admin/service-orders/create' },
     ],
 };

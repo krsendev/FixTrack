@@ -80,9 +80,16 @@ export default function AdminServiceOrderShow({
                             <h1 className="font-display mt-0.5 text-2xl font-bold tracking-tight">
                                 {order.device_brand} {order.device_model}
                             </h1>
-                            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                                {order.device_category.name} · {formatDateTime(order.created_at)}
-                                {order.serial_number ? ` · SN: ${order.serial_number}` : ''}
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                {order.device_category.name} • {formatDateTime(order.created_at)}
+                                {order.serial_number ? (
+                                    <>
+                                        {' '}
+                                        • SN: <span className="font-mono">{order.serial_number}</span>
+                                    </>
+                                ) : (
+                                    ''
+                                )}
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -211,7 +218,7 @@ export default function AdminServiceOrderShow({
                         </section>
 
                         <section className="rounded-2xl border border-border bg-card p-5">
-                            <h2 className="mb-5 text-base font-semibold">Riwayat Progres (Timeline)</h2>
+                            <h2 className="mb-5 text-base font-semibold">Riwayat Pengerjaan</h2>
                             <ServiceTimeline logs={order.logs} />
                         </section>
                     </div>

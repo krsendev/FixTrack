@@ -46,18 +46,18 @@ export default function TechnicianServiceOrdersIndex({
                             <button
                                 type="button"
                                 onClick={() => setViewMode('board')}
-                                className={`rounded-md px-3 py-1.5 ${
+                                className={`cursor-pointer rounded-md px-3 py-1.5 ${
                                     viewMode === 'board'
                                         ? 'bg-card text-foreground shadow-2xs'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
                             >
-                                Board
+                                Kartu
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setViewMode('table')}
-                                className={`rounded-md px-3 py-1.5 ${
+                                className={`cursor-pointer rounded-md px-3 py-1.5 ${
                                     viewMode === 'table'
                                         ? 'bg-card text-foreground shadow-2xs'
                                         : 'text-muted-foreground hover:text-foreground'
@@ -142,7 +142,7 @@ export default function TechnicianServiceOrdersIndex({
                                                     {order.customer?.phone ?? '-'}
                                                 </div>
                                             </td>
-                                            <td className="px-4 py-3 font-mono text-xs font-semibold tabular-nums">
+                                            <td className="px-4 py-3 text-xs font-semibold tabular-nums">
                                                 {formatRupiah(order.estimated_cost)}
                                             </td>
                                             <td className="px-4 py-3">
@@ -159,7 +159,7 @@ export default function TechnicianServiceOrdersIndex({
                                                     }
                                                 >
                                                     <Link href={`/technician/service-orders/${order.id}`}>
-                                                        Workbench
+                                                        Kerjakan
                                                     </Link>
                                                 </Button>
                                             </td>

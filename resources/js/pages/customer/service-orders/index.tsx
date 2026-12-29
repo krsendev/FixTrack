@@ -48,18 +48,18 @@ export default function CustomerServiceOrdersIndex({
                             <button
                                 type="button"
                                 onClick={() => setViewMode('board')}
-                                className={`rounded-md px-3 py-1.5 ${
+                                className={`cursor-pointer rounded-md px-3 py-1.5 ${
                                     viewMode === 'board'
                                         ? 'bg-card text-foreground shadow-2xs'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
                             >
-                                Board
+                                Kartu
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setViewMode('table')}
-                                className={`rounded-md px-3 py-1.5 ${
+                                className={`cursor-pointer rounded-md px-3 py-1.5 ${
                                     viewMode === 'table'
                                         ? 'bg-card text-foreground shadow-2xs'
                                         : 'text-muted-foreground hover:text-foreground'
@@ -144,9 +144,9 @@ export default function CustomerServiceOrdersIndex({
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3">
-                                                {order.technician?.name ?? 'Menunggu'}
+                                                {order.technician?.name ?? 'Belum ada teknisi'}
                                             </td>
-                                            <td className="px-4 py-3 font-mono text-xs font-semibold tabular-nums">
+                                            <td className="px-4 py-3 text-xs font-semibold tabular-nums">
                                                 {order.payment?.status === 'paid'
                                                     ? formatRupiah(order.payment.total_amount)
                                                     : formatRupiah(order.estimated_cost)}

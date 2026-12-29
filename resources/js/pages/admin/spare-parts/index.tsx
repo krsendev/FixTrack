@@ -148,9 +148,9 @@ export default function AdminSparePartsIndex({ spareParts }: { spareParts: Spare
                                                 </div>
                                                 <span className="font-semibold tabular-nums">{part.stock}</span>
                                                 {lowStock && (
-                                                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+                                                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300">
                                                         <AlertTriangle className="size-3" />
-                                                        Tipis
+                                                        Stok menipis
                                                     </span>
                                                 )}
                                             </div>

@@ -29,7 +29,7 @@ import type { NavItem } from "@/types";
 
 const footerNavItems: NavItem[] = [
     {
-        title: "Lacak Tiket Publik",
+        title: "Cek Status Servis",
         href: "/track",
         icon: Search,
     },
@@ -61,7 +61,7 @@ export function AppSidebar() {
             },
             {
                 title: "Laporan Servis",
-                href: "/admin/service-reports",
+                href: "/admin/reports",
                 icon: FileBarChart2,
             },
             {
@@ -71,7 +71,7 @@ export function AppSidebar() {
             },
             {
                 title: "Katalog Jasa",
-                href: "/admin/service-catalog",
+                href: "/admin/service-catalogs",
                 icon: Wrench,
             },
             {

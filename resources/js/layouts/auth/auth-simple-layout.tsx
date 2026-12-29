@@ -1,6 +1,8 @@
 import { Link } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { StatusBadge } from '@/components/status-badge';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -10,18 +12,21 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="grid min-h-svh bg-card lg:grid-cols-12">
+        <div className="grid min-h-svh bg-card text-foreground lg:grid-cols-12">
             {/* Left: Form Column */}
             <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-5">
-                <Link
-                    href={home()}
-                    className="inline-flex w-fit items-center gap-2.5 text-foreground"
-                >
-                    <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs">
-                        <AppLogoIcon className="size-4.5" />
-                    </div>
-                    <span className="font-display text-lg font-bold tracking-tight">FixTrack</span>
-                </Link>
+                <div className="flex items-center justify-between gap-3">
+                    <Link
+                        href={home()}
+                        className="inline-flex w-fit items-center gap-2.5 text-foreground"
+                    >
+                        <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs">
+                            <AppLogoIcon className="size-4.5" />
+                        </div>
+                        <span className="font-display text-lg font-bold tracking-tight">FixTrack</span>
+                    </Link>
+                    <ThemeToggle />
+                </div>
 
                 <div className="mx-auto my-8 w-full max-w-sm">
                     <div className="mb-6">
@@ -37,19 +42,23 @@ export default function AuthSimpleLayout({
 
                 <Link
                     href={home()}
-                    className="w-fit font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+                    className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
-                    ← Beranda &amp; Tracking
+                    <ArrowLeft className="size-3.5" />
+                    Kembali ke Beranda
                 </Link>
             </div>
 
-            {/* Right: Tactile Industrial Ticket Panel */}
+            {/* Right: Service Ticket Showcase Panel */}
             <div className="bg-dot-grid hidden items-center justify-center border-l border-border p-10 lg:col-span-7 lg:flex">
                 <div className="surface-tactile w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card">
                     <div className="flex items-center justify-between px-6 py-4">
-                        <span className="font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                            FixTrack · Meja Servis
-                        </span>
+                        <div>
+                            <span className="text-xs text-muted-foreground">Contoh Kartu Servis</span>
+                            <p className="font-mono text-xs font-semibold text-primary">
+                                SRV-20261227-001
+                            </p>
+                        </div>
                         <StatusBadge status="in_progress" />
                     </div>
 
@@ -79,16 +88,22 @@ export default function AuthSimpleLayout({
 
                     <div className="grid grid-cols-3 divide-x divide-border border-t border-border text-xs">
                         <div className="px-5 py-3">
-                            <span className="text-muted-foreground">Diagnosa</span>
-                            <p className="font-display mt-0.5 font-bold text-foreground">Transparan</p>
+                            <span className="text-muted-foreground">Perangkat</span>
+                            <p className="font-display mt-0.5 font-bold text-foreground">
+                                ASUS ZenBook 14
+                            </p>
                         </div>
                         <div className="px-5 py-3">
-                            <span className="text-muted-foreground">Stok Part</span>
-                            <p className="font-display mt-0.5 font-bold text-foreground">Terkunci</p>
+                            <span className="text-muted-foreground">Estimasi Selesai</span>
+                            <p className="font-display mt-0.5 font-bold text-foreground">
+                                1–2 hari kerja
+                            </p>
                         </div>
                         <div className="px-5 py-3">
-                            <span className="text-muted-foreground">Garansi</span>
-                            <p className="font-display mt-0.5 font-bold text-foreground">Tercatat</p>
+                            <span className="text-muted-foreground">Garansi Servis</span>
+                            <p className="font-display mt-0.5 font-bold text-foreground">
+                                30 hari
+                            </p>
                         </div>
                     </div>
                 </div>

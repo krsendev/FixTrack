@@ -108,6 +108,6 @@ export default function Register({ passwordRules }: Props) {
 }
 
 Register.layout = {
-    title: 'Daftar pelanggan',
-    description: 'Mulai ajukan dan pantau servis gadget Anda.',
+    title: 'Buat Akun Baru',
+    description: 'Daftar untuk mengajukan servis dan memantau status perangkat Anda.',
 };

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { StatusLedDots } from '@/components/status-badge';
+import { StatusBadge, StatusLedDots } from '@/components/status-badge';
 import { formatRupiah } from '@/lib/format';
 
 export type BayOrderItem = {
@@ -56,27 +56,30 @@ export function TicketBayCard({
                 <StatusLedDots status={order.status} />
             </div>
 
-            <h3 className="font-display mt-2 truncate text-[15px] font-bold text-foreground">
-                {order.device_brand} {order.device_model}
-            </h3>
+            <div className="mt-2 flex items-start justify-between gap-2">
+                <h3 className="font-display truncate text-[15px] font-bold text-foreground">
+                    {order.device_brand} {order.device_model}
+                </h3>
+                <StatusBadge status={order.status} />
+            </div>
 
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                {order.problem_description || order.device_category?.name || 'Pemeriksaan unit'}
+            <p className="mt-1 truncate text-xs text-muted-foreground">
+                {order.problem_description || order.device_category?.name || 'Belum ada keterangan'}
             </p>
 
             <div className="mt-3.5 flex items-center justify-between border-t border-dashed border-border pt-3">
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex min-w-0 items-center gap-2">
                     <span
-                        title={badgeName ?? 'Belum ditugaskan'}
-                        className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border bg-muted font-mono text-[10px] font-semibold text-foreground"
+                        title={badgeName ?? 'Belum ada teknisi'}
+                        className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-[10px] font-semibold text-foreground"
                     >
                         {getInitials(badgeName)}
                     </span>
                     <span className="truncate text-xs text-muted-foreground">
-                        {badgeName ? badgeName.replace(/\s*\(.*?\)/, '') : 'Menunggu'}
+                        {badgeName ? badgeName.replace(/\s*\(.*?\)/, '') : 'Belum ada teknisi'}
                     </span>
                 </div>
-                <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+                <span className="text-xs font-semibold tabular-nums text-foreground">
                     {formatRupiah(price)}
                 </span>
             </div>

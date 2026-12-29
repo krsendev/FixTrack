@@ -125,7 +125,7 @@ export default function TechnicianServiceOrderShow({
 
     return (
         <>
-            <Head title={`Workbench ${order.ticket_code}`} />
+            <Head title={`Pengerjaan ${order.ticket_code}`} />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <section className="surface-tactile overflow-hidden rounded-2xl border border-border bg-card">
                     <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-5">
@@ -134,8 +134,8 @@ export default function TechnicianServiceOrderShow({
                             <h1 className="font-display mt-0.5 text-2xl font-bold tracking-tight">
                                 {order.device_brand} {order.device_model}
                             </h1>
-                            <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                                {order.device_category.name} · {order.customer.name} · {formatDateTime(order.created_at)}
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                                {order.device_category.name} • {order.customer.name} • {formatDateTime(order.created_at)}
                             </p>
                         </div>
                         <StatusBadge status={order.status} />
@@ -165,10 +165,10 @@ export default function TechnicianServiceOrderShow({
                         </section>
 
                         {canDiagnose && (
-                            <section className="rounded-2xl border border-sky-200 bg-card p-5 dark:border-sky-900">
+                            <section className="rounded-2xl border border-primary/30 bg-card p-5">
                                 <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
                                     <Wrench className="size-4 text-primary" />
-                                    Input Diagnosa & Estimasi Biaya
+                                    Hasil Pengecekan &amp; Estimasi Biaya
                                 </h2>
                                 <form onSubmit={submitDiagnose} className="space-y-4">
                                     <div className="grid gap-1.5">
@@ -407,7 +407,7 @@ export default function TechnicianServiceOrderShow({
                         </section>
 
                         <section className="rounded-2xl border border-border bg-card p-5">
-                            <h2 className="mb-5 text-base font-semibold">Riwayat Progres (Timeline)</h2>
+                            <h2 className="mb-5 text-base font-semibold">Riwayat Pengerjaan</h2>
                             <ServiceTimeline logs={order.logs} />
                         </section>
                     </div>
@@ -450,7 +450,7 @@ export default function TechnicianServiceOrderShow({
                                     />
                                     <InputError message={logForm.errors.note} />
                                     <Button type="submit" variant="outline" className="w-full" disabled={logForm.processing}>
-                                        Simpan log progres
+                                        Simpan catatan
                                     </Button>
                                 </form>
                             </section>
@@ -471,6 +471,6 @@ export default function TechnicianServiceOrderShow({
 TechnicianServiceOrderShow.layout = {
     breadcrumbs: [
         { title: 'Tugas Servis', href: '/technician/service-orders' },
-        { title: 'Workbench', href: '#' },
+        { title: 'Detail Pengerjaan', href: '#' },
     ],
 };

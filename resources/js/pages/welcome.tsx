@@ -10,6 +10,7 @@ import {
 import { useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { StatusBadge } from '@/components/status-badge';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { formatRupiah } from '@/lib/format';
 import { dashboard, login, register } from '@/routes';
@@ -40,12 +41,36 @@ type FeaturedOrder = {
 };
 
 const INTERACTIVE_STAGES = [
-    { key: 'pending', label: 'Antrean', note: 'Unit terdaftar di meja penerima' },
-    { key: 'diagnosing', label: 'Diagnosa', note: 'Inspeksi komponen & jalur daya' },
-    { key: 'waiting_approval', label: 'Approval', note: 'Menunggu konfirmasi estimasi biaya' },
-    { key: 'in_progress', label: 'Perbaikan', note: 'Pengerjaan komponen & uji stabilitas' },
-    { key: 'ready_for_pickup', label: 'Siap', note: 'Lolos QC akhir, siap diambil' },
-    { key: 'completed', label: 'Garansi', note: 'Serah terima selesai & garansi aktif' },
+    {
+        key: 'pending',
+        label: 'Menunggu',
+        note: 'Perangkat sudah diterima, menunggu giliran dicek',
+    },
+    {
+        key: 'diagnosing',
+        label: 'Pengecekan',
+        note: 'Teknisi sedang mengecek kerusakan perangkat',
+    },
+    {
+        key: 'waiting_approval',
+        label: 'Konfirmasi',
+        note: 'Menunggu persetujuan estimasi biaya dari pelanggan',
+    },
+    {
+        key: 'in_progress',
+        label: 'Diperbaiki',
+        note: 'Perangkat sedang dalam proses perbaikan',
+    },
+    {
+        key: 'ready_for_pickup',
+        label: 'Siap Diambil',
+        note: 'Perbaikan selesai, perangkat siap diambil',
+    },
+    {
+        key: 'completed',
+        label: 'Selesai',
+        note: 'Perangkat sudah diambil dan garansi aktif',
+    },
 ] as const;
 
 function CategoryIcon({ slug, className = 'size-5' }: { slug: string; className?: string }) {
@@ -90,6 +115,11 @@ export default function Welcome({
               ? [sampleTicket]
               : [];
 
+    const cleanTechName = (featuredOrder?.technician_name ?? 'Budi Santoso').replace(
+        /\s*\(.*?\)/,
+        '',
+    );
+
     const handleTrackSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         const code = ticketInput.trim().toUpperCase();
@@ -98,11 +128,11 @@ export default function Welcome({
 
     return (
         <>
-            <Head title="FixTrack — Servis & Pelacakan Perangkat" />
+            <Head title="FixTrack | Servis HP, Laptop & Komputer" />
             <div className="bg-dot-grid min-h-screen text-foreground">
                 {/* Top Navigation Bar */}
                 <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-xs">
-                    <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+                    <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
                         <Link href="/" className="flex items-center gap-2.5">
                             <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs">
                                 <AppLogoIcon className="size-4.5" />
@@ -112,12 +142,12 @@ export default function Welcome({
                             </span>
                         </Link>
 
-                        <nav className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
+                        <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
                             <Link href="/track" className="transition-colors hover:text-foreground">
-                                Tracking
+                                Cek Servis
                             </Link>
-                            <a href="#tarif" className="transition-colors hover:text-foreground">
-                                Tarif
+                            <a href="#harga" className="transition-colors hover:text-foreground">
+                                Daftar Harga
                             </a>
                             {!auth?.user && (
                                 <Link href={login()} className="transition-colors hover:text-foreground">
@@ -127,6 +157,7 @@ export default function Welcome({
                         </nav>
 
                         <div className="flex items-center gap-2">
+                            <ThemeToggle />
                             {auth?.user ? (
                                 <Button asChild size="sm" className="font-semibold">
                                     <Link href={dashboard()}>Dashboard</Link>
@@ -148,13 +179,13 @@ export default function Welcome({
                 {/* Hero Viewport */}
                 <main className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 md:pt-14">
                     <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-                        {/* Left Column: Bold Industrial Headline + Scanner Input */}
+                        {/* Left Column: Natural Headline + Ticket Input */}
                         <div className="lg:col-span-6">
-                            <h1 className="font-display text-4xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[52px] lg:leading-[1.06]">
-                                Lacak &amp; kelola servis presisi.
+                            <h1 className="font-display text-4xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[50px] lg:leading-[1.08]">
+                                Cek status servis HP &amp; laptop Anda.
                             </h1>
                             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-                                Masukkan kode tiket untuk melihat status real-time perangkat Anda.
+                                Masukkan nomor servis untuk melihat tahap pengerjaan, estimasi biaya, dan masa garansi.
                             </p>
 
                             <form
@@ -165,25 +196,25 @@ export default function Welcome({
                                     type="text"
                                     value={ticketInput}
                                     onChange={(e) => setTicketInput(e.target.value)}
-                                    placeholder="SRV-20261227-001"
-                                    aria-label="Kode tiket servis"
-                                    className="h-10 flex-1 bg-transparent px-3 font-mono text-sm font-medium text-foreground placeholder:text-muted-foreground focus:outline-none"
+                                    placeholder="Contoh: SRV-20261227-001"
+                                    aria-label="Nomor servis"
+                                    className="h-10 flex-1 bg-transparent px-3 font-mono text-sm font-medium text-foreground placeholder:font-sans placeholder:text-muted-foreground focus:outline-none"
                                 />
                                 <Button type="submit" className="h-10 px-5 font-semibold">
-                                    Lacak
+                                    Cek Status
                                 </Button>
                             </form>
 
                             {quickTickets.length > 0 && (
                                 <div className="mt-4">
-                                    <p className="text-xs text-muted-foreground">Tiket sampel aktif:</p>
+                                    <p className="text-xs text-muted-foreground">Contoh nomor servis:</p>
                                     <div className="mt-1.5 flex flex-wrap gap-2">
                                         {quickTickets.map((code) => (
                                             <button
                                                 key={code}
                                                 type="button"
                                                 onClick={() => router.get('/track', { ticket: code })}
-                                                className="rounded-md border border-dashed border-input bg-card/90 px-2.5 py-1 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground"
+                                                className="cursor-pointer rounded-md border border-border bg-card px-2.5 py-1 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent hover:text-accent-foreground"
                                             >
                                                 {code}
                                             </button>
@@ -193,26 +224,28 @@ export default function Welcome({
                             )}
                         </div>
 
-                        {/* Right Column: Tactile Perforated Hardware Diagnostic Ticket */}
+                        {/* Right Column: Perforated Service Ticket Card */}
                         <div className="lg:col-span-6">
                             <div className="surface-tactile relative overflow-hidden rounded-2xl border border-border bg-card">
                                 {/* Ticket Top Header */}
                                 <div className="flex items-center justify-between gap-3 px-6 py-4">
                                     <div className="min-w-0">
-                                        <span className="font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                            Tiket Diagnosa ·{' '}
+                                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                            <span>Nomor Servis</span>
                                             {featuredOrder?.ticket_code ? (
                                                 <Link
                                                     href={`/track?ticket=${encodeURIComponent(featuredOrder.ticket_code)}`}
-                                                    className="text-foreground underline decoration-border underline-offset-4 hover:text-primary"
+                                                    className="font-mono font-semibold text-primary hover:underline"
                                                 >
                                                     {featuredOrder.ticket_code}
                                                 </Link>
                                             ) : (
-                                                'DEMO'
+                                                <span className="font-mono font-semibold text-primary">
+                                                    SRV-20261227-001
+                                                </span>
                                             )}
-                                        </span>
-                                        <p className="font-display truncate text-sm font-bold text-foreground">
+                                        </div>
+                                        <p className="font-display mt-0.5 truncate text-base font-bold text-foreground">
                                             {featuredOrder?.device_name ?? 'ASUS ZenBook 14 OLED'}
                                         </p>
                                     </div>
@@ -232,22 +265,21 @@ export default function Welcome({
                                     />
                                 </div>
 
-                                {/* Hardware Flat-lay Photo + Interactive 6-Segment LED Meter */}
+                                {/* Hardware Flat-lay Photo + Interactive 6-Segment Progress Bar */}
                                 <div className="space-y-4 px-6 pt-4 pb-5">
                                     <div className="overflow-hidden rounded-xl border border-border bg-muted">
                                         <img
                                             src="/images/bench-flatlay.jpg"
-                                            alt="Meja kerja teknisi presisi FixTrack dengan laptop, smartphone, dan obeng aluminium"
+                                            alt="Meja kerja servis laptop dan smartphone FixTrack"
                                             className="aspect-[16/7.5] w-full object-cover"
                                         />
                                     </div>
 
-                                    {/* Interactive 6-Segment LED Progress Bar */}
                                     <div>
                                         <div
                                             className="grid grid-cols-6 gap-1.5"
                                             role="tablist"
-                                            aria-label="Simulasi tahapan servis"
+                                            aria-label="Tahapan servis"
                                         >
                                             {INTERACTIVE_STAGES.map((stage, idx) => {
                                                 const lit = idx <= previewStageIdx;
@@ -258,7 +290,7 @@ export default function Welcome({
                                                         type="button"
                                                         role="tab"
                                                         aria-selected={idx === previewStageIdx}
-                                                        title={`Klik untuk melihat tahap ${stage.label}`}
+                                                        title={`Lihat tahap: ${stage.label}`}
                                                         onClick={() => setPreviewStageIdx(idx)}
                                                         className={`h-2.5 cursor-pointer rounded-full transition-all ${
                                                             lit
@@ -271,35 +303,35 @@ export default function Welcome({
                                                 );
                                             })}
                                         </div>
-                                        <div className="mt-2 flex items-center justify-between text-xs">
+                                        <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
                                             <span className="font-medium text-foreground">
                                                 {activeStage.note}
                                             </span>
-                                            <span className="font-mono text-[11px] text-muted-foreground">
-                                                Tahap {previewStageIdx + 1}/6
+                                            <span className="shrink-0 text-muted-foreground tabular-nums">
+                                                Tahap {previewStageIdx + 1} dari 6
                                             </span>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Divided 3-Cell Bottom Telemetry Strip */}
+                                {/* Divided 3-Cell Bottom Info Strip */}
                                 <div className="grid grid-cols-3 divide-x divide-border border-t border-border bg-card">
                                     <div className="px-5 py-3.5">
-                                        <p className="text-[11px] text-muted-foreground">Teknisi</p>
+                                        <p className="text-xs text-muted-foreground">Teknisi</p>
                                         <p className="font-display mt-0.5 truncate text-sm font-bold">
-                                            {featuredOrder?.technician_name ?? 'B. Santoso'}
+                                            {cleanTechName}
                                         </p>
                                     </div>
                                     <div className="px-5 py-3.5">
-                                        <p className="text-[11px] text-muted-foreground">Estimasi</p>
+                                        <p className="text-xs text-muted-foreground">Estimasi Biaya</p>
                                         <p className="font-display mt-0.5 truncate text-sm font-bold tabular-nums">
                                             {formatRupiah(featuredOrder?.estimated_cost ?? 750000)}
                                         </p>
                                     </div>
                                     <div className="px-5 py-3.5">
-                                        <p className="text-[11px] text-muted-foreground">Garansi</p>
+                                        <p className="text-xs text-muted-foreground">Garansi</p>
                                         <p className="font-display mt-0.5 text-sm font-bold tabular-nums">
-                                            {featuredOrder?.warranty_days ?? 60} Hari
+                                            {featuredOrder?.warranty_days ?? 60} hari
                                         </p>
                                     </div>
                                 </div>
@@ -307,8 +339,17 @@ export default function Welcome({
                         </div>
                     </div>
 
-                    {/* Modular Category & Tariff Tiles */}
-                    <section id="tarif" className="mt-14">
+                    {/* Modular Category & Price List Tiles */}
+                    <section id="harga" className="mt-16">
+                        <div className="mb-5">
+                            <h2 className="font-display text-xl font-bold tracking-tight">
+                                Daftar Harga Servis
+                            </h2>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                Pilih jenis perangkat untuk melihat rincian layanan dan estimasi pengerjaan.
+                            </p>
+                        </div>
+
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {categories.map((cat) => {
                                 const prices = cat.service_catalogs.map((s) => Number(s.base_price));
@@ -323,7 +364,7 @@ export default function Welcome({
                                         key={cat.id}
                                         type="button"
                                         onClick={() => setActiveCatSlug(cat.slug)}
-                                        className={`surface-tactile flex flex-col justify-between rounded-2xl border bg-card p-5 text-left transition-all ${
+                                        className={`surface-tactile flex cursor-pointer flex-col justify-between rounded-2xl border bg-card p-5 text-left transition-all ${
                                             isSelected
                                                 ? 'border-primary ring-2 ring-primary/15'
                                                 : 'border-border hover:border-input'
@@ -332,7 +373,7 @@ export default function Welcome({
                                         <span
                                             className={`flex size-10 items-center justify-center rounded-xl border ${
                                                 isSelected
-                                                    ? 'border-orange-200 bg-accent text-primary'
+                                                    ? 'border-primary/30 bg-accent text-primary'
                                                     : 'border-border bg-background text-muted-foreground'
                                             }`}
                                         >
@@ -340,18 +381,21 @@ export default function Welcome({
                                         </span>
 
                                         <div className="mt-5">
-                                            <p className="text-sm font-medium text-muted-foreground">
+                                            <p className="text-sm font-semibold text-foreground">
                                                 {cat.name}
                                             </p>
-                                            <div className="mt-1 flex items-baseline justify-between gap-2">
-                                                <span className="font-display text-xl font-bold tabular-nums text-foreground">
+                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                Mulai dari
+                                            </p>
+                                            <div className="mt-0.5 flex items-baseline justify-between gap-2">
+                                                <span className="font-display text-lg font-bold tabular-nums text-foreground">
                                                     {minPrice !== null ? formatRupiah(minPrice) : '—'}
                                                 </span>
                                                 {minHours !== null && (
-                                                    <span className="rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                                                    <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
                                                         {minHours === maxHours
-                                                            ? `${minHours} Jam`
-                                                            : `${minHours}-${maxHours} Jam`}
+                                                            ? `${minHours} jam`
+                                                            : `${minHours}–${maxHours} jam`}
                                                     </span>
                                                 )}
                                             </div>
@@ -364,12 +408,12 @@ export default function Welcome({
                         {/* Selected Category Service Breakdown */}
                         {selectedCategory && selectedCategory.service_catalogs.length > 0 && (
                             <div className="surface-tactile mt-4 rounded-2xl border border-border bg-card p-5">
-                                <div className="mb-3 flex items-center justify-between">
-                                    <h2 className="font-display text-base font-bold">
-                                        Rincian Jasa {selectedCategory.name}
-                                    </h2>
-                                    <span className="font-mono text-xs text-muted-foreground">
-                                        Tarif dasar jasa
+                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                    <h3 className="font-display text-base font-bold">
+                                        Layanan Servis {selectedCategory.name}
+                                    </h3>
+                                    <span className="text-xs text-muted-foreground">
+                                        Biaya jasa belum termasuk harga sparepart
                                     </span>
                                 </div>
                                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -382,12 +426,12 @@ export default function Welcome({
                                                 <p className="truncate text-sm font-semibold text-foreground">
                                                     {service.name}
                                                 </p>
-                                                <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
+                                                <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
                                                     <Clock className="size-3" />
-                                                    Est. {service.estimated_duration_hours} jam
+                                                    Estimasi {service.estimated_duration_hours} jam
                                                 </p>
                                             </div>
-                                            <span className="font-mono text-sm font-semibold whitespace-nowrap tabular-nums text-primary">
+                                            <span className="text-sm font-semibold whitespace-nowrap tabular-nums text-primary">
                                                 {formatRupiah(service.base_price)}
                                             </span>
                                         </div>
@@ -403,8 +447,11 @@ export default function Welcome({
                         <span className="font-display font-bold text-foreground">FixTrack</span>
                         <div className="flex items-center gap-5">
                             <Link href="/track" className="hover:text-foreground">
-                                Tracking
+                                Cek Servis
                             </Link>
+                            <a href="#harga" className="hover:text-foreground">
+                                Daftar Harga
+                            </a>
                             <Link href={login()} className="hover:text-foreground">
                                 Masuk
                             </Link>

@@ -26,12 +26,12 @@ type DashboardProps = {
 };
 
 const PIPELINE_SEGMENTS = [
-    { key: 'pending', label: 'Antrean', barClass: 'bg-primary', dotClass: 'bg-primary' },
-    { key: 'diagnosing', label: 'Diagnosa', barClass: 'bg-slate-500', dotClass: 'bg-slate-500' },
-    { key: 'waiting_approval', label: 'Approval', barClass: 'bg-amber-500', dotClass: 'bg-amber-500' },
-    { key: 'in_progress', label: 'Perbaikan', barClass: 'bg-blue-600', dotClass: 'bg-blue-600' },
-    { key: 'ready_for_pickup', label: 'Siap', barClass: 'bg-emerald-500', dotClass: 'bg-emerald-500' },
-    { key: 'completed', label: 'Selesai', barClass: 'bg-green-700', dotClass: 'bg-green-700' },
+    { key: 'pending', label: 'Menunggu', barClass: 'bg-stone-400 dark:bg-zinc-500', dotClass: 'bg-stone-400 dark:bg-zinc-500' },
+    { key: 'diagnosing', label: 'Pengecekan', barClass: 'bg-sky-500', dotClass: 'bg-sky-500' },
+    { key: 'waiting_approval', label: 'Perlu Konfirmasi', barClass: 'bg-amber-500', dotClass: 'bg-amber-500' },
+    { key: 'in_progress', label: 'Diperbaiki', barClass: 'bg-primary', dotClass: 'bg-primary' },
+    { key: 'ready_for_pickup', label: 'Siap Diambil', barClass: 'bg-emerald-500', dotClass: 'bg-emerald-500' },
+    { key: 'completed', label: 'Selesai', barClass: 'bg-emerald-700 dark:bg-emerald-600', dotClass: 'bg-emerald-700 dark:bg-emerald-600' },
 ] as const;
 
 export default function Dashboard({ stats, statusCounts, recentOrders }: DashboardProps) {
@@ -61,117 +61,117 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
         role === 'admin'
             ? [
                   {
-                      label: 'Aktif',
+                      label: 'Servis Aktif',
                       value: stats.active_orders ?? 0,
                       icon: Wrench,
-                      chip: 'bg-orange-50 text-primary border-orange-200',
+                      chip: 'border-primary/25 bg-accent text-primary',
                       bar: 'bg-primary',
                   },
                   {
-                      label: 'Antrean',
+                      label: 'Menunggu Dicek',
                       value: stats.pending_orders ?? 0,
                       icon: Inbox,
-                      chip: 'bg-slate-100 text-slate-700 border-slate-200',
-                      bar: 'bg-slate-400',
+                      chip: 'border-border bg-muted text-muted-foreground',
+                      bar: 'bg-stone-400 dark:bg-zinc-500',
                   },
                   {
-                      label: 'Siap Bayar',
+                      label: 'Siap Diambil',
                       value: stats.ready_for_pickup ?? 0,
                       icon: CreditCard,
-                      chip: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                      chip: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-400',
                       bar: (stats.ready_for_pickup ?? 0) > 0 ? 'bg-emerald-500' : 'bg-border',
                   },
                   {
-                      label: 'Pendapatan',
+                      label: 'Total Pendapatan',
                       value: formatRupiah(stats.paid_revenue ?? 0),
                       icon: Wallet,
-                      chip: 'bg-slate-100 text-slate-700 border-slate-200',
-                      bar: 'bg-slate-400',
+                      chip: 'border-border bg-muted text-muted-foreground',
+                      bar: 'bg-stone-400 dark:bg-zinc-500',
                   },
                   {
-                      label: 'Stok Tipis',
+                      label: 'Stok Menipis',
                       value: stats.low_stock_parts ?? 0,
                       icon: Package,
                       chip:
                           (stats.low_stock_parts ?? 0) > 0
-                              ? 'bg-amber-50 text-amber-700 border-amber-200'
-                              : 'bg-slate-100 text-slate-700 border-slate-200',
+                              ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-400'
+                              : 'border-border bg-muted text-muted-foreground',
                       bar: (stats.low_stock_parts ?? 0) > 0 ? 'bg-amber-500' : 'bg-border',
                   },
               ]
             : role === 'technician'
               ? [
                     {
-                        label: 'Diagnosa',
+                        label: 'Perlu Dicek',
                         value: stats.diagnosing ?? 0,
                         icon: Stethoscope,
-                        chip: 'bg-slate-100 text-slate-700 border-slate-200',
-                        bar: 'bg-slate-500',
+                        chip: 'border-border bg-muted text-muted-foreground',
+                        bar: 'bg-sky-500',
                     },
                     {
-                        label: 'Perbaikan',
+                        label: 'Sedang Diperbaiki',
                         value: stats.in_progress ?? 0,
                         icon: Wrench,
-                        chip: 'bg-orange-50 text-primary border-orange-200',
+                        chip: 'border-primary/25 bg-accent text-primary',
                         bar: 'bg-primary',
                     },
                     {
-                        label: 'Siap',
+                        label: 'Siap Diambil',
                         value: stats.ready_for_pickup ?? 0,
                         icon: CheckCircle2,
-                        chip: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        chip: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-400',
                         bar: 'bg-emerald-500',
                     },
                     {
                         label: 'Selesai',
                         value: stats.completed ?? 0,
                         icon: Clock,
-                        chip: 'bg-green-50 text-green-700 border-green-200',
-                        bar: 'bg-green-600',
+                        chip: 'border-emerald-200 bg-emerald-50/70 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-400',
+                        bar: 'bg-emerald-600',
                     },
                 ]
               : [
                     {
-                        label: 'Aktif',
+                        label: 'Servis Aktif',
                         value: stats.active_orders ?? 0,
                         icon: Wrench,
-                        chip: 'bg-orange-50 text-primary border-orange-200',
+                        chip: 'border-primary/25 bg-accent text-primary',
                         bar: 'bg-primary',
                     },
                     {
-                        label: 'Perlu Approval',
+                        label: 'Perlu Konfirmasi',
                         value: stats.waiting_approval ?? 0,
                         icon: AlertTriangle,
-                        chip: 'bg-amber-50 text-amber-700 border-amber-200',
+                        chip: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-400',
                         bar: (stats.waiting_approval ?? 0) > 0 ? 'bg-amber-500' : 'bg-border',
                     },
                     {
                         label: 'Siap Diambil',
                         value: stats.ready_for_pickup ?? 0,
                         icon: CheckCircle2,
-                        chip: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        chip: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-400',
                         bar: (stats.ready_for_pickup ?? 0) > 0 ? 'bg-emerald-500' : 'bg-border',
                     },
                     {
                         label: 'Selesai',
                         value: stats.completed ?? 0,
                         icon: Clock,
-                        chip: 'bg-slate-100 text-slate-700 border-slate-200',
-                        bar: 'bg-slate-400',
+                        chip: 'border-border bg-muted text-muted-foreground',
+                        bar: 'bg-stone-400 dark:bg-zinc-500',
                     },
                 ];
 
     const bayColumns = [
         {
-            title: 'Antrean & Diagnosa',
+            title: 'Baru & Pengecekan',
             items: recentOrders.filter((o) => ['pending', 'diagnosing'].includes(o.status)),
         },
         {
-            title: 'Approval & Perbaikan',
+            title: 'Konfirmasi & Perbaikan',
             items: recentOrders.filter((o) => ['waiting_approval', 'in_progress'].includes(o.status)),
         },
         {
-            title: 'Siap & Selesai',
+            title: 'Siap Diambil & Selesai',
             items: recentOrders.filter((o) => ['ready_for_pickup', 'completed'].includes(o.status)),
         },
     ];
@@ -185,23 +185,23 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                     <h1 className="font-display text-2xl font-bold tracking-tight">Dashboard</h1>
 
                     <div className="flex items-center gap-2.5">
-                        {/* Segmented Board | Tabel Switcher */}
+                        {/* Segmented Kartu | Tabel Switcher */}
                         <div className="inline-flex rounded-lg border border-border bg-secondary p-0.5 text-xs font-semibold">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('board')}
-                                className={`rounded-md px-3 py-1.5 transition-all ${
+                                className={`cursor-pointer rounded-md px-3 py-1.5 transition-all ${
                                     viewMode === 'board'
                                         ? 'bg-card text-foreground shadow-2xs'
                                         : 'text-muted-foreground hover:text-foreground'
                                 }`}
                             >
-                                Board
+                                Kartu
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setViewMode('table')}
-                                className={`rounded-md px-3 py-1.5 transition-all ${
+                                className={`cursor-pointer rounded-md px-3 py-1.5 transition-all ${
                                     viewMode === 'table'
                                         ? 'bg-card text-foreground shadow-2xs'
                                         : 'text-muted-foreground hover:text-foreground'
@@ -215,7 +215,7 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                             <Button asChild size="sm" className="font-semibold">
                                 <Link href="/admin/service-orders/create">
                                     <Plus className="mr-1 size-4" />
-                                    Walk-in
+                                    Input Servis
                                 </Link>
                             </Button>
                         )}
@@ -235,7 +235,7 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                     </div>
                 </div>
 
-                {/* Tactile KPI Instrument Row */}
+                {/* KPI Summary Row */}
                 <div
                     className={`grid gap-3.5 sm:grid-cols-2 ${
                         kpis.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
@@ -268,21 +268,23 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                     })}
                 </div>
 
-                {/* Pipeline Bengkel Telemetry Card */}
+                {/* Service Status Summary Bar */}
                 {pipelineTotal > 0 && (
                     <section className="surface-tactile rounded-xl border border-border bg-card p-5">
                         <div className="mb-3 flex items-center justify-between">
-                            <h2 className="font-display text-sm font-bold">Pipeline Bengkel</h2>
+                            <h2 className="font-display text-sm font-bold">
+                                Ringkasan Status Servis
+                            </h2>
                             <Link
                                 href={listUrl}
-                                className="inline-flex items-center gap-1 font-mono text-xs font-medium text-primary hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                             >
-                                Semua tiket
+                                Lihat semua
                                 <ArrowUpRight className="size-3.5" />
                             </Link>
                         </div>
 
-                        <div className="flex h-4 w-full gap-0.5 overflow-hidden rounded-lg bg-muted">
+                        <div className="flex h-3.5 w-full gap-0.5 overflow-hidden rounded-lg bg-muted">
                             {PIPELINE_SEGMENTS.map((seg) => {
                                 const count = statusCounts[seg.key] ?? 0;
                                 if (count === 0) return null;
@@ -310,7 +312,7 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                                     >
                                         <span className={`size-2.5 rounded-xs ${seg.dotClass}`} />
                                         <span>{seg.label}</span>
-                                        <span className="font-mono text-muted-foreground tabular-nums">
+                                        <span className="text-muted-foreground tabular-nums">
                                             ({count})
                                         </span>
                                     </Link>
@@ -320,7 +322,7 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                     </section>
                 )}
 
-                {/* Workshop Bay Board View vs Table View */}
+                {/* Card Board View vs Table View */}
                 {viewMode === 'board' ? (
                     <div className="grid gap-4 lg:grid-cols-3">
                         {bayColumns.map((col) => (
@@ -331,7 +333,7 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                                 <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
                                     <h2 className="font-display text-sm font-bold">
                                         {col.title}{' '}
-                                        <span className="font-mono font-normal text-muted-foreground">
+                                        <span className="font-sans text-xs font-normal text-muted-foreground tabular-nums">
                                             ({col.items.length})
                                         </span>
                                     </h2>
@@ -339,7 +341,7 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                                 <div className="flex flex-1 flex-col gap-3 p-3.5">
                                     {col.items.length === 0 ? (
                                         <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-border py-10 text-xs text-muted-foreground">
-                                            Kosong
+                                            Belum ada servis di tahap ini
                                         </div>
                                     ) : (
                                         col.items.map((order) => (
@@ -361,20 +363,27 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                             <table className="w-full text-left text-sm">
                                 <thead className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
                                     <tr>
-                                        <th className="px-4 py-3 font-medium">Tiket</th>
+                                        <th className="px-4 py-3 font-medium">Nomor Servis</th>
                                         <th className="px-4 py-3 font-medium">Perangkat</th>
-                                        {role !== 'customer' && <th className="px-4 py-3 font-medium">Pelanggan</th>}
-                                        {role !== 'technician' && <th className="px-4 py-3 font-medium">Teknisi</th>}
+                                        {role !== 'customer' && (
+                                            <th className="px-4 py-3 font-medium">Pelanggan</th>
+                                        )}
+                                        {role !== 'technician' && (
+                                            <th className="px-4 py-3 font-medium">Teknisi</th>
+                                        )}
                                         <th className="px-4 py-3 font-medium">Biaya</th>
                                         <th className="px-4 py-3 font-medium">Status</th>
-                                        <th className="px-4 py-3 text-right font-medium" />
+                                        <th className="px-4 py-3 text-right font-medium">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/70">
                                     {recentOrders.length === 0 ? (
                                         <tr>
-                                            <td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">
-                                                Belum ada tiket.
+                                            <td
+                                                colSpan={7}
+                                                className="px-4 py-10 text-center text-muted-foreground"
+                                            >
+                                                Belum ada data servis.
                                             </td>
                                         </tr>
                                     ) : (
@@ -392,14 +401,16 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                                                     </div>
                                                 </td>
                                                 {role !== 'customer' && (
-                                                    <td className="px-4 py-3">{order.customer?.name ?? '-'}</td>
+                                                    <td className="px-4 py-3">
+                                                        {order.customer?.name ?? '-'}
+                                                    </td>
                                                 )}
                                                 {role !== 'technician' && (
                                                     <td className="px-4 py-3 text-muted-foreground">
-                                                        {order.technician?.name ?? '—'}
+                                                        {order.technician?.name ?? 'Belum ada'}
                                                     </td>
                                                 )}
-                                                <td className="px-4 py-3 font-mono text-xs font-semibold tabular-nums">
+                                                <td className="px-4 py-3 text-xs font-semibold tabular-nums">
                                                     {formatRupiah(
                                                         order.payment?.status === 'paid'
                                                             ? order.payment.total_amount
@@ -411,7 +422,7 @@ export default function Dashboard({ stats, statusCounts, recentOrders }: Dashboa
                                                 </td>
                                                 <td className="px-4 py-3 text-right">
                                                     <Button asChild variant="outline" size="sm">
-                                                        <Link href={orderDetailUrl(order.id)}>Buka</Link>
+                                                        <Link href={orderDetailUrl(order.id)}>Detail</Link>
                                                     </Button>
                                                 </td>
                                             </tr>
