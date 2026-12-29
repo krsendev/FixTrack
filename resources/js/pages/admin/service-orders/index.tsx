@@ -51,12 +51,7 @@ export default function AdminServiceOrdersIndex({
             <Head title="Tiket Servis" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Tiket Servis</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Pantau seluruh antrean unit masuk, tugaskan teknisi, dan lanjutkan ke kasir.
-                        </p>
-                    </div>
+                    <h1 className="text-2xl font-semibold tracking-tight">Tiket Servis</h1>
                     <Button asChild>
                         <Link href="/admin/service-orders/create">
                             <PlusCircle className="mr-1.5 size-4" />

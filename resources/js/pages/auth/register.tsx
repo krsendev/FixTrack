@@ -16,7 +16,7 @@ type Props = {
 export default function Register({ passwordRules }: Props) {
     return (
         <>
-            <Head title="Daftar Akun" />
+            <Head title="Daftar" />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -36,13 +36,13 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={1}
                                     autoComplete="name"
                                     name="name"
-                                    placeholder="Contoh: Budi Santoso"
+                                    placeholder="Budi Santoso"
                                 />
                                 <InputError message={errors.name} />
                             </div>
 
                             <div className="grid gap-1.5">
-                                <Label htmlFor="email">Alamat email</Label>
+                                <Label htmlFor="email">Email</Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -70,9 +70,7 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-1.5">
-                                <Label htmlFor="password_confirmation">
-                                    Konfirmasi kata sandi
-                                </Label>
+                                <Label htmlFor="password_confirmation">Konfirmasi sandi</Label>
                                 <PasswordInput
                                     id="password_confirmation"
                                     required
@@ -87,21 +85,21 @@ export default function Register({ passwordRules }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-1 w-full"
+                                className="w-full"
                                 tabIndex={5}
                                 data-test="register-user-button"
                             >
                                 {processing && <Spinner />}
-                                Buat akun pelanggan
+                                Buat akun
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm text-muted-foreground">
+                        <p className="text-center text-sm text-muted-foreground">
                             Sudah punya akun?{' '}
                             <TextLink href={login()} tabIndex={6}>
-                                Masuk di sini
+                                Masuk
                             </TextLink>
-                        </div>
+                        </p>
                     </>
                 )}
             </Form>
@@ -110,6 +108,6 @@ export default function Register({ passwordRules }: Props) {
 }
 
 Register.layout = {
-    title: 'Buat akun pelanggan',
-    description: 'Ajukan permintaan servis dan pantau status gadget Anda secara langsung.',
+    title: 'Daftar pelanggan',
+    description: 'Mulai ajukan dan pantau servis gadget Anda.',
 };

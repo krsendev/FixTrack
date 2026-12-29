@@ -74,12 +74,7 @@ export default function TechniciansIndex({ technicians }: { technicians: Technic
             <Head title="Data Teknisi" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Data Teknisi</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Kelola akun teknisi yang dapat ditugaskan menangani tiket servis.
-                        </p>
-                    </div>
+                    <h1 className="text-2xl font-semibold tracking-tight">Data Teknisi</h1>
                     <Button onClick={openCreate}>
                         <Plus className="mr-1.5 size-4" />
                         Tambah teknisi

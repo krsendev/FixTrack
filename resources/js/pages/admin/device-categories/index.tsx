@@ -69,12 +69,7 @@ export default function DeviceCategoriesIndex({ categories }: { categories: Devi
             <Head title="Kategori Perangkat" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Kategori Perangkat</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Kelola jenis perangkat yang dilayani oleh klinik servis.
-                        </p>
-                    </div>
+                    <h1 className="text-2xl font-semibold tracking-tight">Kategori Perangkat</h1>
                     <Button onClick={openCreate}>
                         <Plus className="mr-1.5 size-4" />
                         Tambah kategori

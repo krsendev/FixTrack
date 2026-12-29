@@ -98,12 +98,7 @@ export default function AdminSparePartsIndex({ spareParts }: { spareParts: Spare
             <Head title="Stok Sparepart" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Stok Sparepart</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Kelola inventaris suku cadang, harga satuan, dan peringatan stok minimum.
-                        </p>
-                    </div>
+                    <h1 className="text-2xl font-semibold tracking-tight">Stok Sparepart</h1>
                     <div className="flex flex-wrap items-center gap-2">
                         <div className="relative">
                             <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
@@ -142,12 +137,20 @@ export default function AdminSparePartsIndex({ spareParts }: { spareParts: Spare
                                         <td className="px-4 py-3 font-medium">{part.name}</td>
                                         <td className="px-4 py-3 tabular-nums">{formatRupiah(part.unit_price)}</td>
                                         <td className="px-4 py-3">
-                                            <div className="flex flex-wrap items-center gap-2">
+                                            <div className="flex items-center gap-2.5">
+                                                <div className="h-2 w-20 overflow-hidden rounded-full bg-muted">
+                                                    <div
+                                                        className={`h-full rounded-full ${lowStock ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                                                        style={{
+                                                            width: `${Math.min(100, Math.round((part.stock / Math.max(part.min_stock_alert * 3, 1)) * 100))}%`,
+                                                        }}
+                                                    />
+                                                </div>
                                                 <span className="font-semibold tabular-nums">{part.stock}</span>
                                                 {lowStock && (
-                                                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
                                                         <AlertTriangle className="size-3" />
-                                                        Menipis (≤ {part.min_stock_alert})
+                                                        Tipis
                                                     </span>
                                                 )}
                                             </div>

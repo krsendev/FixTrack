@@ -37,12 +37,7 @@ export default function CustomerServiceOrdersIndex({
             <Head title="Servis Saya" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Servis Saya</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Pantau progres perbaikan perangkat, setujui estimasi biaya, dan unduh nota.
-                        </p>
-                    </div>
+                    <h1 className="text-2xl font-semibold tracking-tight">Servis Saya</h1>
                     <div className="flex items-center gap-2">
                         <select
                             value={filters.status}

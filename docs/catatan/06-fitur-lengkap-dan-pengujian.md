@@ -25,12 +25,12 @@ Saat audit kode sebelum melanjutkan fitur inti, ditemukan dan diperbaiki beberap
 - **Modul Admin:** CRUD Kategori Perangkat, Katalog Jasa, Sparepart (+ alert & restock), Data Teknisi, Tiket Servis & Walk-in, Penugasan Teknisi, Kasir & Pembayaran, Laporan (+ Export CSV & print-friendly).
 - **Modul Teknisi:** Daftar tugas, Workbench lengkap (diagnosa, log progres, jasa, sparepart, tandai siap diambil), serta stok sparepart *read-only*.
 - **Modul Pelanggan:** Daftar servis, pengajuan servis online dengan referensi tarif katalog, detail tracking + tombol Setujui/Tolak estimasi biaya, dan akses nota lunas milik sendiri.
-- **Branding UI:** Palet **Cool Slate & Signal Teal (`#0F766E`)** di `resources/css/app.css`, logo SVG kustom FixTrack, komponen `OrderProgressStepper` & `ServiceTimeline`, halaman Login/Register berbahasa Indonesia + info akun demo, dan CSS `@media print` untuk Nota Garansi & Laporan.
+- **Branding UI:** Default **tema terang** (`appearance = 'light'` di `HandleAppearance`, `app.blade.php`, `use-appearance.tsx`), palet **Cool Daylight Slate & Electric Cobalt (`#1D4ED8`)** di `resources/css/app.css`, foto studio `public/images/hero-repair.jpg` untuk landing page `/` & split-screen login/register, logo SVG kustom FixTrack, **1-click isi cepat akun demo** di halaman login, komponen `OrderProgressStepper` berbasis ikon & `ServiceTimeline`, **visual status pipeline bar** di Dashboard, **stock health bar** di Sparepart, **komposisi pendapatan bar** di Laporan, copy UI yang ringkas (minim teks berlebih), serta CSS `@media print` untuk Nota Garansi & Laporan.
 - **Seeder Lengkap (`FixTrackSeeder`):** Menambahkan 5 sampel tiket pada semua status siklus hidup (`completed`, `ready_for_pickup`, `in_progress`, `waiting_approval`, `pending`).
 
 ---
 
 ## 3. Verifikasi & Pengujian
 1. **Database PostgreSQL:** `php artisan migrate:fresh --seed` — seluruh 12 migration sukses, 5 user, 4 kategori, 6 katalog jasa, 5 sparepart, 5 tiket contoh, 1 invoice lunas.
-2. **TypeScript & Frontend Build:** `php artisan wayfinder:generate --with-form && npm run types:check && npm run build` — **0 error**, build selesai dalam 1.09 detik.
+2. **TypeScript & Frontend Build:** `php artisan wayfinder:generate --with-form && npm run types:check && npm run build` — **0 error**, build selesai dalam 848 ms.
 3. **Automated Tests (Pest):** `php artisan test` — **32 passed, 0 failed, 3 skipped (email/2FA starter kit), 155 assertions**.

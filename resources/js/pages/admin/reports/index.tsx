@@ -76,12 +76,9 @@ export default function AdminReportsIndex({
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Laporan Servis & Pendapatan
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Rekap transaksi periode {formatDate(filters.start_date)} s/d{' '}
-                            {formatDate(filters.end_date)}.
+                        <h1 className="text-2xl font-semibold tracking-tight">Laporan</h1>
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                            {formatDate(filters.start_date)} — {formatDate(filters.end_date)}
                         </p>
                     </div>
                     <div className="no-print flex flex-wrap gap-2">
@@ -186,6 +183,42 @@ export default function AdminReportsIndex({
                         </p>
                     </div>
                 </div>
+
+                {/* Rekap Visual Pendapatan & Kategori */}
+                {summary.service_revenue + summary.parts_revenue > 0 && (
+                    <div className="rounded-xl border border-border bg-card p-4">
+                        <div className="mb-2 flex items-center justify-between text-xs">
+                            <span className="font-semibold text-foreground">Komposisi Pendapatan</span>
+                            <span className="text-muted-foreground">
+                                Jasa vs Sparepart
+                            </span>
+                        </div>
+                        <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
+                            <div
+                                className="bg-primary"
+                                style={{
+                                    width: `${(summary.service_revenue / (summary.service_revenue + summary.parts_revenue)) * 100}%`,
+                                }}
+                            />
+                            <div
+                                className="bg-sky-400"
+                                style={{
+                                    width: `${(summary.parts_revenue / (summary.service_revenue + summary.parts_revenue)) * 100}%`,
+                                }}
+                            />
+                        </div>
+                        <div className="mt-2.5 flex flex-wrap gap-5 text-xs">
+                            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                                <span className="size-2 rounded-full bg-primary" />
+                                Jasa <strong className="tabular-nums text-foreground">{formatRupiah(summary.service_revenue)}</strong>
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                                <span className="size-2 rounded-full bg-sky-400" />
+                                Sparepart <strong className="tabular-nums text-foreground">{formatRupiah(summary.parts_revenue)}</strong>
+                            </span>
+                        </div>
+                    </div>
+                )}
 
                 {/* Rekap per Kategori */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

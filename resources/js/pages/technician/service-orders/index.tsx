@@ -35,12 +35,7 @@ export default function TechnicianServiceOrdersIndex({
             <Head title="Tugas Servis" />
             <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Tugas Servis Saya</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Daftar perangkat yang ditugaskan kepada Anda untuk diagnosa dan perbaikan.
-                        </p>
-                    </div>
+                    <h1 className="text-2xl font-semibold tracking-tight">Tugas Servis</h1>
                     <select
                         value={filters.status}
                         onChange={(e) => changeStatus(e.target.value)}
